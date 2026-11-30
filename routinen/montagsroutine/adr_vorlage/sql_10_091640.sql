@@ -1,0 +1,3 @@
+with d as (select unternehmer_nr from logix.adressstamm where unternehmer_nr is not null group by 1 having count(*) > 1),
+r as (select a.*, row_number() over (partition by a.unternehmer_nr order by a.imported_at desc, (a.kunden_nr is not null) desc, a.id) rn from logix.adressstamm a join d using (unternehmer_nr))
+select json_agg(to_jsonb(r) - 'rn' order by unternehmer_nr)::text from r where rn > 1;

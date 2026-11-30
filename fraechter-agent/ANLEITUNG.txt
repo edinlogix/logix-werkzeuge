@@ -1,0 +1,49 @@
+FRÄCHTER-AGENT · LogiX GmbH
+============================
+
+WAS IST DAS?
+Ein Tool, das aus euren bisherigen Aufträgen (Translogica-Auswertung)
+den passenden Frächter für eine Strecke vorschlägt – gerankt nach
+Erfahrung, Kosten und Marge.
+
+SO BENUTZT DU ES (täglich)
+--------------------------
+1. Doppelklick auf "Fraechter-Agent.html"  -> öffnet im Browser
+2. Land auswählen:  Von · Land  ->  Nach · Land  (Dropdown)
+3. Optional eingrenzen: Von · Region / Nach · Region
+   (benannte Postzonen, z.B. "2 · Lombardei (Mailand)")
+   -> Region leer lassen = ganzes Land
+4. "Frächter finden" klicken
+   -> Mit Region:  oben exakte Region-Treffer,
+                   unten Ergänzung (gleiches Land, andere Region)
+   -> Ohne Region: ein Block Land -> Land
+
+SPALTEN
+-------
+Fahrten     = wie oft dieser Frächter die Strecke schon gefahren ist
+Ø Kosten    = durchschnittl. Aufwand (was der Frächter gekostet hat)
+Ø Marge     = durchschnittl. Deckungsbeitrag (grün = gut, rot = Verlust)
+Ø DB %      = Marge in Prozent
+Letzter     = wann zuletzt eingesetzt
+Kennzeichen = "erfahren", "Top-Marge", "Verlust" als schnelle Orientierung
+
+DATEN AKTUALISIEREN (neue Auswertung)
+-------------------------------------
+1. Neue "Auswertung.xlsx" aus Translogica auf den Desktop exportieren
+2. Eingabeaufforderung im Ordner öffnen und ausführen:
+       python build_agent.py
+   (oder mit anderem Pfad: python build_agent.py "C:\Pfad\Auswertung.xlsx")
+3. "Fraechter-Agent.html" neu öffnen – fertig.
+
+REGIONEN ANPASSEN / UMBENENNEN
+------------------------------
+Die Regionsnamen stehen in "build_agent.py" im Abschnitt NAMED_ZONES
+(je Land nach 1. PLZ-Ziffer). Dort kannst du Namen ändern oder neue
+Länder ergänzen. Danach "python build_agent.py" ausführen.
+
+HINWEIS
+-------
+Die Auswertung enthält Frächter-NAMEN, aber keine Kontaktdaten.
+Telefon/Mail findest du in Translogica unter dem jeweiligen Frächter.
+Kontaktdaten können in einer späteren Ausbaustufe ergänzt werden,
+damit der Agent Anfragen auch automatisch verschickt.

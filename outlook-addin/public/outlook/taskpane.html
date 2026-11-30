@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LogiX Cockpit</title>
+<link rel="icon" href="icon-32.png">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  :root {
+    --ink: #0a0a0a; --paper: #f9f9f9; --rot: #dd0202; --grau: #6b6b6b; --linie: #e3e3e3;
+    --gruen: #1f8a3b; --gelb: #b77a00; --karte: #ffffff;
+    --warn-bg: #fdecec; --hinweis-bg: #fff6e0; --ok-bg: #eaf6ee;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+    font: 13px/1.45 "Segoe UI", -apple-system, system-ui, Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--ink); color: #fff; }
+  header img { width: 22px; height: 22px; border-radius: 4px; }
+  header .titel { font-weight: 600; letter-spacing: .2px; flex: 1; }
+  header button { background: transparent; border: 1px solid #555; color: #ddd; border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+  main { padding: 10px 12px 16px; }
+  .absender { margin-bottom: 10px; }
+  .absender .name { font-weight: 600; font-size: 14px; word-break: break-word; }
+  .absender .mail { color: var(--grau); word-break: break-all; }
+  .box { border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; border: 1px solid transparent; }
+  .box.rot { background: var(--warn-bg); border-color: #f3b3b3; }
+  .box.gelb { background: var(--hinweis-bg); border-color: #f0d48a; }
+  .box.gruen { background: var(--ok-bg); border-color: #b9e0c4; }
+  .box b { display: block; margin-bottom: 2px; }
+  .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .karte h2 { font-size: 14px; margin: 0 0 2px; word-break: break-word; }
+  .karte .unter { color: var(--grau); font-size: 12px; margin-bottom: 6px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+  .pill { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eee; color: #333; white-space: nowrap; }
+  .pill.rot { background: var(--rot); color: #fff; }
+  .pill.gelb { background: #f6c34a; color: #3a2a00; }
+  .pill.gruen { background: var(--gruen); color: #fff; }
+  .pill.dunkel { background: var(--ink); color: #fff; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+  dt { color: var(--grau); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .aktionen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  a.knopf, button.knopf { display: inline-block; text-decoration: none; background: var(--ink); color: #fff; border: 0;
+    border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .knopf.hell { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .klein { font-size: 11px; color: var(--grau); }
+  .trenner { border: 0; border-top: 1px solid var(--linie); margin: 12px 0; }
+  form { display: grid; gap: 6px; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid #bbb; border-radius: 5px; font: inherit; background: #fff; }
+  .zeile { display: flex; gap: 6px; }
+  .zeile input { flex: 1; }
+  .fehler { color: var(--rot); }
+  .laden { color: var(--grau); padding: 8px 0; }
+  ol { margin: 4px 0 0 18px; padding: 0; }
+  .versteckt { display: none !important; }
+  .box.grau { background: #f0f0f0; border-color: var(--linie); color: #444; }
+  details.block { background: var(--karte); border: 1px solid var(--linie); border-radius: 8px; margin: 0 0 10px; }
+  details.block > summary { display: flex; align-items: center; gap: 6px; padding: 9px 10px; font-weight: 600; cursor: pointer; list-style: none; }
+  details.block > summary::-webkit-details-marker { display: none; }
+  details.block > summary::before { content: "▸"; color: var(--rot); transition: transform .15s; }
+  details.block[open] > summary::before { transform: rotate(90deg); }
+  details.block > summary .kurz { margin-left: auto; color: var(--rot); font-variant-numeric: tabular-nums; text-align: right; }
+  details.block > summary .kurz.hinweis { color: var(--gelb); font-weight: 400; font-size: 12px; }
+  details.block .inhalt { padding: 0 10px 10px; }
+  details.block .karte { border: 0; border-top: 1px solid var(--linie); border-radius: 0; padding: 10px 0 0; margin: 10px 0 0; }
+  .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  label.feld { display: block; font-size: 11px; color: var(--grau); }
+  label.feld input, label.feld select { margin-top: 2px; color: var(--ink); }
+  select { width: 100%; padding: 6px 8px; border: 1px solid #bbb; border-radius: 5px; font: inherit; background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  button.chip { background: #fff; border: 1px solid #bbb; border-radius: 12px; padding: 2px 9px; font: inherit; font-size: 11px; cursor: pointer; }
+  button.chip.aktiv { background: var(--ink); border-color: var(--ink); color: #fff; }
+  label.haken { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-left: auto; }
+  label.haken input { width: auto; margin: 0; }
+  .gross { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--rot); font-variant-numeric: tabular-nums; }
+  ul.notiz { margin: 6px 0 0 16px; padding: 0; font-size: 12px; }
+  ul.notiz li.warn { color: var(--gelb); }
+  .mailfund { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 12px; }
+  .mailfund span { flex: 1; }
+  .rel { border-top: 1px solid var(--linie); padding: 7px 0; }
+  .rel:first-of-type { border-top: 0; }
+  .rel .wo { font-size: 12px; word-break: break-word; }
+  .rel .wie { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .rel .betrag { font-weight: 700; color: var(--rot); font-variant-numeric: tabular-nums; min-width: 64px; }
+  .rel .betrag.richtwert { color: var(--grau); font-weight: 600; }
+  .rel .wie .klein { flex: 1; }
+  .rel .warn { color: var(--gelb); font-size: 11px; }
+  .anfrage-kopf { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; font-size: 12px; }
+  .anfrage-kopf span { flex: 1; }
+  .op { display: flex; gap: 6px; font-size: 12px; padding: 3px 0; border-top: 1px solid var(--linie); }
+  .op:first-of-type { border-top: 0; }
+  .op .d { color: var(--grau); min-width: 62px; white-space: nowrap; }
+  .op .t { flex: 1; word-break: break-word; }
+  .op .b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; white-space: nowrap; }
+  .op.ueber .b, .op.ueber .d { color: var(--rot); }
+  .op .klein { white-space: nowrap; }
+  /* Nummer zum Kopieren: Klick legt sie in die Zwischenablage */
+  button.kopier { background: transparent; border: 0; padding: 0 2px; margin: 0 -2px; font: inherit; font-weight: inherit; color: inherit;
+    cursor: pointer; border-radius: 4px; text-decoration: underline dotted var(--grau); text-underline-offset: 3px; }
+  button.kopier:hover, button.kopier:focus-visible { background: #eee; outline: 0; }
+  button.kopier::after { content: " ⧉"; color: var(--grau); font-weight: 400; font-size: 11px; }
+  button.kopier.still::after { content: ""; } /* in Listen ohne Symbol, Rückmeldung bleibt */
+  button.kopier[data-zustand="ok"] { background: var(--ok-bg); text-decoration-color: var(--gruen); }
+  button.kopier[data-zustand="ok"]::after { content: " kopiert"; color: var(--gruen); }
+  button.kopier[data-zustand="fehler"]::after { content: " nicht möglich"; color: var(--rot); }
+  /* Frächtervorschlag (digitaler Disponent, Baustein 1) */
+  .fr { border-top: 1px solid var(--linie); margin-top: 10px; padding-top: 8px; }
+  .fr-kopf { font-size: 12px; margin-bottom: 2px; }
+  .fr-zeile { border-top: 1px dashed var(--linie); padding: 5px 0; font-size: 12px; }
+  .fr-name { word-break: break-word; }
+  .fr .klein { word-break: break-word; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-32.png" alt="">
+  <div class="titel">LogiX Cockpit</div>
+  <button id="abmelden" class="versteckt" type="button" title="Abmelden">Abmelden</button>
+</header>
+<main>
+  <section id="login" class="versteckt">
+    <p>Mit deinem <b>Cockpit-Zugang</b> anmelden. Die Anmeldung bleibt in Outlook gespeichert.</p>
+    <form id="loginForm" autocomplete="on">
+      <input id="loginMail" type="email" placeholder="name@logix-spedition.at" autocomplete="username" required>
+      <input id="loginPw" type="password" placeholder="Passwort" autocomplete="current-password" required>
+      <button class="knopf" type="submit">Anmelden</button>
+      <div id="loginFehler" class="fehler"></div>
+    </form>
+  </section>
+
+  <section id="app" class="versteckt">
+    <div id="ergebnis"></div>
+
+    <details id="buchBlock" class="block versteckt">
+      <summary>Buchhaltung <span id="buchKurz" class="kurz"></span></summary>
+      <div class="inhalt"><div id="buchInhalt"></div></div>
+    </details>
+
+    <details id="preisBlock" class="block">
+      <summary>Preisrechner <span id="preisKurz" class="kurz"></span></summary>
+      <div class="inhalt">
+      <div id="preisListe"></div>
+      <form id="preisForm" autocomplete="off">
+        <div class="raster">
+          <label class="feld">Von (Land)<select id="pVonLand"></select></label>
+          <label class="feld">PLZ<input id="pVonPlz" inputmode="numeric" placeholder="optional"></label>
+          <label class="feld">Nach (Land)<select id="pNachLand"></select></label>
+          <label class="feld">PLZ<input id="pNachPlz" inputmode="numeric" placeholder="optional"></label>
+          <label class="feld">km<input id="pKm" inputmode="decimal" placeholder="automatisch"></label>
+          <label class="feld">Ziel-DB in %<input id="pZiel" inputmode="decimal" value="10"></label>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip aktiv" data-ziel="10">10 %</button>
+          <button type="button" class="chip" data-ziel="12,3">12,3 %</button>
+          <label class="haken"><input id="pKuehl" type="checkbox"> Kühlauflieger</label>
+        </div>
+        <button class="knopf" type="submit">Preis rechnen</button>
+      </form>
+      <div id="preisErgebnis"></div>
+      </div>
+    </details>
+
+    <hr class="trenner">
+    <form id="manuell">
+      <label class="klein" for="manuellMail">Andere Adresse prüfen (z. B. aus Signatur oder Antwort-an)</label>
+      <div class="zeile">
+        <input id="manuellMail" type="text" placeholder="adresse@firma.com" autocomplete="off">
+        <button class="knopf" type="submit">Prüfen</button>
+      </div>
+    </form>
+
+    <p id="nutzer" class="klein"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var SUPABASE_URL = "https://jgqzocybgempovnloonj.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_tW9qH11YulYhN4OJZnEDXA_OWU3NyOi";
+  var COCKPIT = "https://logix-cockpit-dash.lovable.app";
+  var SPEICHER = "logix-outlook-auth";
+  var BETREUER = { "e.salkic": "Edin", "m.kostenzer": "Marco", "c.muigg": "Claudia", "j.bitic": "Jamal",
+    "a.bakic": "Aleksandar", "a.rivero": "Ana", "d.modrego": "Daniel", "l.sedlak": "Lukas", "info": "Björn" };
+
+  var PREIS_SPEICHER = "logix-outlook-preis-offen";
+
+  var zustand = { auth: null, rolle: null, office: false, lauf: 0, letzteAdresse: null,
+    preis: { lauf: 0, timer: null, manuell: false, autoAuf: false, ptvVersucht: {} },
+    anfrage: null, kiCache: {}, absender: null, buch: { lauf: 0, schluessel: null },
+    fr: { lauf: 0, cache: {}, alle: false } };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function zeigen(id, an) { $(id).classList.toggle("versteckt", !an); }
+  function domainVon(mail) { return String(mail || "").toLowerCase().split("@")[1] || ""; }
+  function datum(d) { if (!d) return "–"; var t = String(d).slice(0, 10).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : esc(d); }
+  function euro(v) {
+    if (v == null || v === "") return "–";
+    return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(v));
+  }
+  function zahl(v) { return v == null ? "–" : new Intl.NumberFormat("de-AT").format(Number(v)); }
+  function dez(v, n, min) {
+    if (v == null || v === "") return "–";
+    return new Intl.NumberFormat("de-DE", { minimumFractionDigits: min == null ? n : min, maximumFractionDigits: n }).format(Number(v));
+  }
+  function betreuer(mail) { if (!mail) return "–"; var l = String(mail).split("@")[0].toLowerCase(); return BETREUER[l] || l; }
+
+  // ---------- Anmeldung (Supabase Auth, gleiche Zugänge wie im Cockpit) ----------
+  function AuthFehler() { this.message = "Bitte neu anmelden"; }
+  function ladeAuth() { try { return JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch (e) { return null; } }
+  function speichereAuth(a) { try { if (a) localStorage.setItem(SPEICHER, JSON.stringify(a)); else localStorage.removeItem(SPEICHER); } catch (e) { /* ohne Speicher weiter */ } }
+
+  function authAufruf(grant, body) {
+    return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=" + grant, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ("Anmeldung fehlgeschlagen (" + r.status + ")"));
+        return { access_token: j.access_token, refresh_token: j.refresh_token,
+          expires_at: Date.now() + (j.expires_in || 3600) * 1000, email: j.user && j.user.email };
+      });
+    });
+  }
+
+  function token() {
+    var a = zustand.auth;
+    if (!a) return Promise.reject(new AuthFehler());
+    if (Date.now() < a.expires_at - 60000) return Promise.resolve(a.access_token);
+    return authAufruf("refresh_token", { refresh_token: a.refresh_token }).then(function (neu) {
+      neu.email = neu.email || a.email;
+      zustand.auth = neu; speichereAuth(neu);
+      return neu.access_token;
+    }, function () { abmelden(); throw new AuthFehler(); });
+  }
+
+  function rpc(schema, fn, args) {
+    return token().then(function (t) {
+      return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json",
+          "Content-Profile": schema, "Accept-Profile": schema },
+        body: JSON.stringify(args || {})
+      });
+    }).then(function (r) {
+      if (r.status === 401) { abmelden(); throw new AuthFehler(); }
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("Fehler " + r.status));
+        return j;
+      });
+    });
+  }
+
+  function abmelden() {
+    zustand.auth = null; zustand.rolle = null; speichereAuth(null);
+    zeigen("app", false); zeigen("abmelden", false); zeigen("login", true);
+  }
+
+  function angemeldet() {
+    zeigen("login", false); zeigen("app", true); zeigen("abmelden", true);
+    $("nutzer").textContent = "Angemeldet als " + (zustand.auth.email || "") + " · Daten aus dem LogiX-Cockpit, nur intern.";
+    rpc("public", "f_meine_cockpit_rolle", {}).then(function (r) { zustand.rolle = r; rolleAnwenden(); }, function () { zustand.rolle = null; rolleAnwenden(); });
+    aktuelleMailPruefen();
+  }
+
+  $("loginForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("loginFehler").textContent = "";
+    authAufruf("password", { email: $("loginMail").value.trim(), password: $("loginPw").value })
+      .then(function (a) { $("loginPw").value = ""; zustand.auth = a; speichereAuth(a); angemeldet(); })
+      .catch(function (e) { $("loginFehler").textContent = e.message === "Invalid login credentials" ? "E-Mail oder Passwort falsch." : e.message; });
+  });
+  $("abmelden").addEventListener("click", abmelden);
+
+  $("manuell").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var m = $("manuellMail").value.trim();
+    if (m) pruefen({ email: m, displayName: null }, []);
+  });
+
+  // ---------- Outlook: aktuelle Mail lesen ----------
+  function kopfWert(kopf, name) {
+    var re = new RegExp("^" + name + ":[ \\t]*(.*(?:\\r?\\n[ \\t].*)*)", "im");
+    var m = kopf.match(re);
+    return m ? m[1].replace(/\r?\n[ \t]+/g, " ").trim() : null;
+  }
+
+  function kopfAuswerten(kopf, absender) {
+    var w = [];
+    var dom = domainVon(absender.email);
+    var replyTo = kopfWert(kopf, "Reply-To");
+    if (replyTo) {
+      var fremd = (replyTo.match(/[^\s<>"',;]+@[^\s<>"',;]+/g) || [])
+        .map(function (s) { return s.toLowerCase(); })
+        .filter(function (a) { return domainVon(a) !== dom; });
+      if (fremd.length) w.push({ art: "reply_to", adressen: fremd });
+    }
+    var auth = kopfWert(kopf, "Authentication-Results") || "";
+    var dmarc = auth.match(/\bdmarc=(\w+)/i);
+    if (dmarc && /^(fail|permerror)$/i.test(dmarc[1])) w.push({ art: "auth", stufe: "rot", text: "DMARC-Prüfung fehlgeschlagen" });
+    var ca = auth.match(/\bcompauth=(\w+)/i);
+    if (ca && /fail/i.test(ca[1])) w.push({ art: "auth", stufe: "rot", text: "Microsoft stuft den Absender als nicht bestätigt ein (compauth=" + ca[1].toLowerCase() + ")" });
+    var spf = auth.match(/\bspf=(\w+)/i);
+    if (spf && /^(fail|softfail|permerror)$/i.test(spf[1])) w.push({ art: "auth", stufe: "gelb", text: "SPF-Prüfung: " + spf[1].toLowerCase() });
+    var dkim = auth.match(/\bdkim=(\w+)/i);
+    if (dkim && /^(fail|permerror)$/i.test(dkim[1])) w.push({ art: "auth", stufe: "gelb", text: "DKIM-Signatur ungültig" });
+    if (kopfWert(kopf, "List-Unsubscribe") || /^(bulk|list)$/i.test(kopfWert(kopf, "Precedence") || "")) w.push({ art: "massenmail" });
+    return w;
+  }
+
+  function anzeigenameWarnung(absender) {
+    var n = absender.displayName || "";
+    var drin = n.match(/[^\s<>"']+@[^\s<>"']+/);
+    if (drin && drin[0].toLowerCase() !== String(absender.email).toLowerCase()) {
+      return [{ art: "anzeigename", adresse: drin[0] }];
+    }
+    return [];
+  }
+
+  function aktuelleMailPruefen() {
+    if (!zustand.auth) return;
+    if (!zustand.office || !Office.context.mailbox || !Office.context.mailbox.item) {
+      if (!zustand.letzteAdresse) {
+        $("ergebnis").innerHTML = '<div class="box gelb"><b>Keine Mail geöffnet</b>Unten eine Adresse eingeben, um sie zu prüfen.</div>';
+      }
+      zustand.anfrage = null;
+      $("preisListe").innerHTML = "";
+      return;
+    }
+    var item = Office.context.mailbox.item;
+    zustand.mailText = "";
+    // Neue Mail = neue Anfrage: der Rechner folgt wieder der Mail, auch wenn vorher von Hand gerechnet wurde
+    var mail = { id: item.itemId || item.internetMessageId || item.subject || "", betreff: item.subject || "", text: null, massenmail: null };
+    zustand.preis.manuell = false;
+    zustand.anfrage = { lauf: 0, mail: mail, quelle: "mail", eingabe: [], ergebnis: [], details: [] };
+    var vonFeld = item.from || item.sender;
+    zustand.absender = vonFeld && vonFeld.emailAddress ? { email: vonFeld.emailAddress, displayName: vonFeld.displayName } : null;
+    mail.anhaenge = (item.attachments || []).map(function (a) { return a && a.name ? String(a.name) : ""; });
+    orteAusMailLesen(item, mail);
+    var von = item.from || item.sender;
+    if (!von || !von.emailAddress) {
+      $("ergebnis").innerHTML = '<div class="box gelb"><b>Kein Absender</b>Diese Ansicht hat keinen Absender (z. B. Entwurf).</div>';
+      mail.massenmail = false;
+      kiVielleicht(mail);
+      return;
+    }
+    var absender = { email: von.emailAddress, displayName: von.displayName };
+    var kopfWarn = anzeigenameWarnung(absender);
+    if (item.getAllInternetHeadersAsync) {
+      item.getAllInternetHeadersAsync(function (res) {
+        var w = res.status === Office.AsyncResultStatus.Succeeded ? kopfAuswerten(res.value || "", absender) : [];
+        mail.massenmail = w.some(function (x) { return x.art === "massenmail"; });
+        kiVielleicht(mail);
+        pruefen(absender, kopfWarn.concat(w));
+      });
+    } else {
+      mail.massenmail = false;
+      kiVielleicht(mail);
+      pruefen(absender, kopfWarn);
+    }
+  }
+
+  // ---------- Prüfen und anzeigen ----------
+  function pruefen(absender, mailWarnungen) {
+    var lauf = ++zustand.lauf;
+    zustand.letzteAdresse = absender.email;
+    zustand.absender = absender;
+    buchhaltungPruefen();
+    $("ergebnis").innerHTML = kopfHtml(absender) + '<div class="laden">Prüfe Absender …</div>';
+    if (String(absender.email).indexOf("@") < 0) {
+      $("ergebnis").innerHTML = kopfHtml(absender) + '<div class="box gelb"><b>Keine externe Mailadresse</b>Vermutlich ein interner Absender aus unserem Postfach.</div>';
+      return;
+    }
+    rpc("logix", "f_outlook_absender", { p_email: absender.email }).then(function (r) {
+      if (lauf !== zustand.lauf) return;
+      $("ergebnis").innerHTML = kopfHtml(absender) + warnungenHtml(r, mailWarnungen) + trefferHtml(r, mailWarnungen);
+      herkunftZeigen();
+    }).catch(function (e) {
+      if (lauf !== zustand.lauf || e instanceof AuthFehler) return;
+      $("ergebnis").innerHTML = kopfHtml(absender) + '<div class="box rot"><b>Abfrage fehlgeschlagen</b>' + esc(e.message) + "</div>";
+    });
+  }
+
+  function kopfHtml(a) {
+    if (!a.displayName || a.displayName === a.email) return '<div class="absender"><div class="name">' + esc(a.email) + "</div></div>";
+    return '<div class="absender"><div class="name">' + esc(a.displayName) + '</div><div class="mail">' + esc(a.email) + "</div></div>";
+  }
+
+  var RUECKRUF = "Rückruf nur über die Nummer aus dem TIMOCOM-Profil oder aus unserem Stamm, nie über eine Nummer aus der Mail.";
+
+  function warnungenHtml(r, mailWarn) {
+    var html = "";
+    (mailWarn || []).forEach(function (w) {
+      if (w.art === "reply_to") {
+        html += '<div class="box rot"><b>Antworten gehen an eine andere Adresse</b>' + esc(w.adressen.join(", ")) +
+          " – typisch für Betrugsmails. Nicht einfach auf „Antworten“ klicken.</div>";
+      } else if (w.art === "anzeigename") {
+        html += '<div class="box rot"><b>Anzeigename täuscht eine andere Adresse vor</b>Im Namen steht ' + esc(w.adresse) + ", gesendet wurde aber von " + esc(r.email) + ".</div>";
+      } else if (w.art === "auth") {
+        html += '<div class="box ' + (w.stufe === "rot" ? "rot" : "gelb") + '"><b>Absender nicht sauber bestätigt</b>' + esc(w.text) + ".</div>";
+      }
+    });
+    (r.warnungen || []).forEach(function (w) {
+      if (w.art === "aehnliche_domain") {
+        html += '<div class="box rot"><b>Achtung: ähnliche Domain</b>„' + esc(r.domain) + "“ ähnelt „" + esc(w.domain) + "“" +
+          (w.name ? " (" + esc(w.name) + ")" : "") + " – " + esc(w.grund) + ". Möglicher Phantomfrachtführer. " + RUECKRUF + "</div>";
+      } else if (w.art === "freemail_unbekannt") {
+        html += '<div class="box gelb"><b>Freemail-Adresse, nicht im Stamm</b>Absender nur nach vollständiger Prüfung beauftragen.</div>';
+      }
+    });
+    return html;
+  }
+
+  function trefferHtml(r, mailWarn) {
+    if (r.typ === "intern") {
+      return '<div class="box gruen"><b>Interne Mail</b>' + esc(r.name || r.email) + '</div><div id="herkunft"></div>';
+    }
+    if (r.typ === "ungueltig") {
+      return '<div class="box gelb"><b>Keine gültige Mailadresse</b></div>';
+    }
+    if (!r.treffer || !r.treffer.length) {
+      // Newsletter und Massenmails (Abmelde-Kennung im Mailkopf): kurze Zeile statt Frächter-Checkliste
+      if ((mailWarn || []).some(function (w) { return w.art === "massenmail"; })) {
+        return '<div class="box grau"><b>Newsletter oder Massenmail</b>Weder Kunde noch Frächter in unserem Stamm. ' +
+          'Kommt von hier doch eine Ladung oder ein Frächterangebot: erst nach <a target="_blank" rel="noopener" href="' +
+          COCKPIT + '/handbuch/sop-neuer-fraechter">Handbuch</a> prüfen.</div>';
+      }
+      return '<div class="karte"><h2>Unbekannter Absender</h2><div class="unter">Weder Kunde noch Frächter in unserem Stamm.</div>' +
+        "<b>Neuer Frächter? Erst prüfen:</b><ol>" +
+        "<li>In TIMOCOM „Personen im Unternehmen suchen“ mit dieser Adresse – kein Treffer: nicht vergeben.</li>" +
+        "<li>" + esc(RUECKRUF) + "</li>" +
+        "<li>UID über VIES, EU-Lizenz und Versicherungsnachweis prüfen.</li></ol>" +
+        '<div class="aktionen"><a class="knopf hell" target="_blank" rel="noopener" href="' + COCKPIT + '/handbuch/sop-neuer-fraechter">Ablauf im Handbuch</a></div></div>';
+    }
+    var html = "";
+    if (r.match === "domain") {
+      html += '<div class="box gelb"><b>Gefunden über die Firmendomain</b>Diese Person ist noch nicht im Stamm hinterlegt' +
+        (r.weitere ? "; es gibt weitere Firmen mit dieser Domain" : "") + ".</div>";
+    }
+    r.treffer.forEach(function (t) {
+      if (t.art === "kunde") html += kundeHtml(t, r.finanzen);
+      else if (t.art === "fraechter") html += fraechterHtml(t, r.finanzen);
+      else if (t.art === "fraechter_tour") html += '<div class="karte"><h2>' + esc(t.name) + '</h2><div class="unter">Frächter aus unseren Touren, ohne Stammnummer</div></div>';
+      else if (t.art === "lead") html += leadHtml(t);
+    });
+    return html;
+  }
+
+  var LIMIT = {
+    ok: ["Limit ok", "gruen"], nachziehen: ["Limit nachziehen", "gelb"], kritisch: ["Limit kritisch", "rot"],
+    kritisch_unversichert: ["Kritisch – unversichert", "rot"], datenfehler: ["Limit-Daten prüfen", "gelb"]
+  };
+  var STATUS_FARBE = { aktiv: "gruen", geprueft: "gruen", ruhend: "", interessent: "", neu: "gelb", gesperrt: "rot" };
+
+  function pill(text, farbe) { return '<span class="pill ' + (farbe || "") + '">' + esc(text) + "</span>"; }
+  function zeile(dt, dd) { return "<dt>" + esc(dt) + "</dt><dd>" + dd + "</dd>"; }
+
+  function kundeHtml(k, fin) {
+    var h = '<div class="karte"><h2>' + esc(k.name || "Kunde") + '</h2><div class="unter">Kunde ' + esc(k.nr) + " · " + esc(k.ort || "") + "</div>";
+    if (k.gesperrt) h += '<div class="box rot"><b>Kunde gesperrt</b>' + esc(k.sperre_grund || "") + (k.sperre_bis ? " (bis " + datum(k.sperre_bis) + ")" : "") + " – keine Aufträge annehmen.</div>";
+    var l = LIMIT[k.limit_status];
+    h += '<div class="pills">' + pill(k.status || "–", STATUS_FARBE[k.status]) +
+      (l ? pill(l[0], l[1]) : pill("Kein Limit im Abgleich", "gelb")) +
+      (k.auch_fraechter ? pill("auch Frächter", "dunkel") : "") + "</div>";
+    if (!l || l[1] !== "gruen") h += '<div class="klein">Limit vor der Verladung prüfen. Abgelehnt heißt: Kunde sperren, keine Vorauskasse.</div>';
+    h += "<dl>" +
+      zeile("Betreuer", esc(betreuer(k.betreuer))) +
+      zeile("Letzte Tour", datum(k.letzte_tour) + (k.tage_still != null ? " (" + esc(k.tage_still) + " T.)" : "")) +
+      zeile("Touren 12 Monate", zahl(k.touren_12m)) +
+      zeile("Top-Relation", esc(k.top_relation || "–")) +
+      zeile("Zahlungsziel", k.zahlungsziel_tage != null ? esc(k.zahlungsziel_tage) + " Tage" : "–");
+    if (k.naechster_schritt) h += zeile("Nächster Schritt", esc(k.naechster_schritt) + (k.naechster_schritt_am ? " · " + datum(k.naechster_schritt_am) : ""));
+    if (k.aufgaben_offen) h += zeile("Offene Aufgaben", zahl(k.aufgaben_offen));
+    if (fin) {
+      h += zeile("Umsatz 12 Monate", euro(k.umsatz_12m)) +
+        zeile("DB-Quote", k.db_quote_12m != null ? esc(String(k.db_quote_12m).replace(".", ",")) + " %" : "–") +
+        zeile("Offen", euro(k.offen) + (k.offen_ueber60 ? " (über 60 T.: " + euro(k.offen_ueber60) + ")" : "")) +
+        zeile("R+V-Limit", euro(k.rv_limit));
+    }
+    var top = String(k.top_relation || "").match(/^([A-Z]{1,3})\s*→\s*([A-Z]{1,3})$/);
+    h += "</dl>" + '<div class="aktionen"><a class="knopf" target="_blank" rel="noopener" href="' + COCKPIT + "/crm/kunden/" + encodeURIComponent(k.nr) + '">Kundenakte öffnen</a>' +
+      '<a class="knopf hell" target="_blank" rel="noopener" href="' + COCKPIT + '/limit-abfrage">Limit prüfen</a>' +
+      (top ? '<button class="knopf hell" type="button" data-von="' + esc(isoLand(top[1])) + '" data-nach="' + esc(isoLand(top[2])) + '">Preis ' +
+        esc(isoLand(top[1]) + " → " + isoLand(top[2])) + "</button>" : "") + "</div></div>";
+    return h;
+  }
+
+  function fraechterHtml(f, fin) {
+    var h = '<div class="karte"><h2>' + esc(f.name || "Frächter") + '</h2><div class="unter">Frächter ' + esc(f.nr) + " · " + esc(f.ort || "") + "</div>";
+    if (f.gesperrt) h += '<div class="box rot"><b>Frächter gesperrt</b>' + esc(f.sperre_grund || "") + (f.sperre_bis ? " (bis " + datum(f.sperre_bis) + ")" : "") + " – nicht beauftragen.</div>";
+    var altbestand = /altbestand/i.test(f.geprueft_von || "");
+    h += '<div class="pills">' + pill(f.status || "–", STATUS_FARBE[f.status]) +
+      (f.rundkurs_partner ? pill("Rundkurs-Partner", "dunkel") : "") +
+      (f.geprueft_am ? pill(altbestand ? "Altbestand" : "geprüft " + datum(f.geprueft_am), altbestand ? "" : "gruen") : pill("nicht geprüft", "gelb")) +
+      (f.dokumente_abgelaufen ? pill(f.dokumente_abgelaufen + " Dok. abgelaufen", "rot") : "") +
+      (f.dokumente_fehlend ? pill(f.dokumente_fehlend + " Dok. fehlen", "gelb") : "") +
+      (f.qualitaets_ampel ? pill("Qualität " + f.qualitaets_ampel, f.qualitaets_ampel) : "") + "</div>";
+    if (!f.geprueft_am && !f.touren_gesamt && !f.auch_kunde) h +='<div class="box gelb"><b>Neuer Frächter</b>Vor dem ersten Auftrag nach Handbuch prüfen (TIMOCOM-Abgleich, UID, Lizenz, Versicherung).</div>';
+    h += "<dl>" +
+      zeile("Telefon laut Stamm", f.telefon_stamm ? esc(f.telefon_stamm) : "–") +
+      zeile("Betreuer", esc(betreuer(f.betreuer))) +
+      zeile("Touren gesamt / 12 M.", zahl(f.touren_gesamt) + " / " + zahl(f.touren_12m)) +
+      zeile("Letzte Tour", datum(f.letzte_tour)) +
+      (f.vorfaelle_12m ? zeile("Vorfälle 12 Monate", zahl(f.vorfaelle_12m)) : "") +
+      (f.naechster_ablauf ? zeile("Nächster Dok.-Ablauf", datum(f.naechster_ablauf)) : "");
+    if (fin) {
+      h += zeile("Einkauf 12 Monate", euro(f.einkauf_12m)) +
+        (f.offen_gutschriften ? zeile("Offene Gutschriften", euro(f.offen_gutschriften)) : "");
+    }
+    h += '</dl><div class="klein" style="margin-top:6px">' + esc(RUECKRUF) + "</div>";
+    if (zustand.rolle && zustand.rolle !== "crm") {
+      h += '<div class="aktionen"><a class="knopf" target="_blank" rel="noopener" href="' + COCKPIT + "/fraechter/akten/" + encodeURIComponent(f.nr) + '">Frächterakte öffnen</a></div>';
+    }
+    return h + "</div>";
+  }
+
+  function leadHtml(l) {
+    return '<div class="karte"><h2>' + esc(l.name || "Lead") + '</h2><div class="unter">Lead · ' + esc(l.ort || "") + "</div><dl>" +
+      zeile("Status", esc(l.pipeline_status || "–")) +
+      zeile("Zuständig", esc(betreuer(l.zustaendig))) +
+      zeile("Wiedervorlage", datum(l.wiedervorlage_am)) + "</dl></div>";
+  }
+
+  // ---------- Preisrechner-Block (unter dem Absender, aufklappbar) ----------
+  function preisOffen() { return $("preisBlock").open; }
+  function preisVorliebeOffen() { try { return localStorage.getItem(PREIS_SPEICHER) === "1"; } catch (e) { return false; } }
+  function preisAufklappen(auf) {
+    if (auf === undefined) auf = true;
+    if (preisOffen() === auf) return;
+    zustand.preis.autoAuf = true; // automatisch geöffnet/geschlossen: nicht als Vorliebe merken
+    $("preisBlock").open = auf;
+  }
+  $("preisBlock").addEventListener("toggle", function () {
+    if (!zustand.preis.autoAuf) {
+      try { localStorage.setItem(PREIS_SPEICHER, preisOffen() ? "1" : "0"); } catch (e) { /* ohne Speicher weiter */ }
+    }
+    zustand.preis.autoAuf = false;
+    if (preisOffen() && !$("preisErgebnis").innerHTML) preisRechnen();
+  });
+
+  function kurzSetzen(text, hinweis) {
+    $("preisKurz").textContent = text || "";
+    $("preisKurz").classList.toggle("hinweis", !!hinweis);
+  }
+
+  // ---------- Preisrechner (gleiche Formel wie im Cockpit + Hausregeln, gerechnet in logix.f_outlook_preis) ----------
+  var LAENDER = [["DE", "Deutschland"], ["AT", "Österreich"], ["IT", "Italien"], ["CH", "Schweiz"], ["FR", "Frankreich"],
+    ["NL", "Niederlande"], ["BE", "Belgien"], ["LU", "Luxemburg"], ["PL", "Polen"], ["CZ", "Tschechien"], ["SK", "Slowakei"],
+    ["HU", "Ungarn"], ["SI", "Slowenien"], ["HR", "Kroatien"], ["RO", "Rumänien"], ["BG", "Bulgarien"], ["ES", "Spanien"],
+    ["PT", "Portugal"], ["GB", "Großbritannien"], ["DK", "Dänemark"], ["SE", "Schweden"], ["NO", "Norwegen"], ["FI", "Finnland"],
+    ["GR", "Griechenland"], ["IE", "Irland"], ["RS", "Serbien"]];
+  // Touren und Top-Relation nutzen die Translogica-Kürzel (D, A, I …), die Felder ISO (DE, AT, IT …)
+  var TL_ISO = { A: "AT", B: "BE", D: "DE", E: "ES", F: "FR", H: "HU", I: "IT", L: "LU", S: "SE", SLO: "SI", P: "PT", N: "NO", FIN: "FI", IRL: "IE", UK: "GB" };
+  var ISO_TL = { AT: "A", BE: "B", DE: "D", ES: "E", FR: "F", HU: "H", IT: "I", LU: "L", SE: "S", SI: "SLO", PT: "P", NO: "N", FI: "FIN", IE: "IRL" };
+  function isoLand(c) { c = String(c || "").toUpperCase(); return TL_ISO[c] || c; }
+  function tlLand(c) { c = String(c || "").toUpperCase(); return ISO_TL[c] || c; }
+
+  function laenderFuellen() {
+    var opt = '<option value="">wählen …</option>' + LAENDER.map(function (l) {
+      return '<option value="' + l[0] + '">' + l[0] + " – " + esc(l[1]) + "</option>";
+    }).join("");
+    $("pVonLand").innerHTML = opt;
+    $("pNachLand").innerHTML = opt;
+  }
+
+  function zielSetzen(wert) {
+    $("pZiel").value = wert;
+    zielChipsMarkieren();
+  }
+  function zielChipsMarkieren() {
+    var w = $("pZiel").value.trim();
+    Array.prototype.forEach.call(document.querySelectorAll("button.chip[data-ziel]"), function (b) {
+      b.classList.toggle("aktiv", b.getAttribute("data-ziel") === w);
+    });
+  }
+
+  // ---------- Mailtext: HTML in Text mit Tabellenzeilen (Zellen durch Tab getrennt) ----------
+  var ENTITAET = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", shy: "", zwnj: "", zwj: "", ndash: "–", mdash: "—",
+    lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bdquo: "„", euro: "€", auml: "ä", ouml: "ö", uuml: "ü", Auml: "Ä", Ouml: "Ö", Uuml: "Ü", szlig: "ß" };
+  function htmlZuText(html) {
+    var t = String(html || "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<(style|script|head|title)\b[\s\S]*?<\/\1>/gi, "")
+      // Eine Tabellenzeile = eine Textzeile; Zellinhalt ohne Umbrüche
+      .replace(/<t([dh])\b[^>]*>([\s\S]*?)<\/t\1>/gi, function (m, x, inhalt) {
+        return inhalt.replace(/<br\s*\/?>|<\/(p|div|li)>/gi, " ").replace(/<[^>]+>/g, "").replace(/[ \t\r\n]+/g, " ").trim() + "\t";
+      })
+      .replace(/<\/tr>/gi, "\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<li\b[^>]*>/gi, "\n")
+      .replace(/<\/(p|div|li|h[1-6]|table|ul|ol|blockquote)>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, function (m, e) {
+        if (e.charAt(0) === "#") {
+          var n = e.charAt(1).toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+          return isFinite(n) && n > 0 && n < 0x10000 ? String.fromCharCode(n) : "";
+        }
+        return ENTITAET.hasOwnProperty(e) ? ENTITAET[e] : m;
+      });
+    var zeilen = [], leer = 0;
+    t.split(/\r\n|\r|\n/).forEach(function (z) {
+      z = z.replace(/[ ​‌‍﻿]/g, " ").replace(/[ ]+/g, " ").replace(/ ?\t ?/g, "\t").replace(/^[ \t]+|[ \t]+$/g, "");
+      if (!z) { if (++leer > 1) return; } else leer = 0;
+      zeilen.push(z);
+    });
+    return zeilen.join("\n").trim();
+  }
+
+  // ---------- Relationen aus der Mail lesen (ohne KI) ----------
+  // Sicher: Länderkürzel + PLZ (DE-86473, AT 6020, A-6020, CZ 110 00, RO 100213 …) und Tabellen mit eigener Länderspalte
+  // („D⇥37574⇥Einbeck“). Unsicher: PLZ + Ortsname ohne Kürzel („86473 Ettringen“); das Land dazu kommt aus der Zeile
+  // oder aus unseren Adressen (f_outlook_preise).
+  var ORT_MUSTER = /(?:^|[^A-Za-z0-9])(?:(DE|AT|IT|CH|FR|NL|BE|LU|PL|CZ|SK|HU|SI|HR|RO|BG|ES|PT|DK|SE|NO|FI|GR|IE|RS)[ \-]{1,2}|(D|A|I|F|B|L|H|E|P|S|SLO)-\s?)(\d{3} \d{2}|\d{2}-\d{3}|\d{4,6})(?![\d])/g;
+  var ORT_SPALTE = /(?:^|\t)[ ]*(DE|AT|IT|CH|FR|NL|BE|LU|PL|CZ|SK|HU|SI|HR|RO|BG|ES|PT|DK|SE|NO|FI|GR|IE|RS|GB|UK|LT|LV|EE|TR|D|A|I|F|B|L|H|E|P|S|N|SLO|FIN|IRL)[ ]*\t[ ]*(\d{3} \d{2}|\d{2}-\d{3}|\d{4,6})[ ]*(?=\t|$)/g;
+  var GROSS = "A-ZÀ-ÖØ-ÞĀ-Ž", BUCHST = "A-Za-zÀ-ÖØ-öø-ÿĀ-ž'’‘´.\\-";
+  // Ortsname: bis zu drei Wörter mit Leerzeichen (kein Tab = nächste Tabellenspalte), kein Wort direkt vor Ziffern („I-20100“)
+  var NAMENSWORT = "[" + GROSS + "][" + BUCHST + "]+(?![\\d])";
+  var ORTSNAME = NAMENSWORT + "(?: +(?:(?:am|an|der|im|in|bei|ob|di|de|del|della|la|le|sur|sous|en|nad|pod) +)*" + NAMENSWORT + "){0,2}";
+  var ORT_SCHWACH = new RegExp("(^|[\\s,;:(/])(\\d{4,5})[ \\t]+(" + ORTSNAME + ")", "g");
+  var ORT_NACH_PLZ = new RegExp("^[\\s,]*(" + ORTSNAME + ")");
+  var KEIN_ORT = /^(kg|t|to|tons?|tonnen|paletten?|europaletten?|epal|pal|plts?|pallets?|gitterbox(en)?|stk|stück|stueck|pcs|pieces|colli|kisten?|pakete?|fass|eur|euro|km|ldm|lfm|lm|m|cm|mm|cbm|m3|uhr|h|std|stunden|min|minuten|kw|tage?|liter|l|lkw|trucks?|januar|jänner|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mar|apr|jun|jul|aug|sep|sept|okt|oct|nov|dez|dec|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|monday|tuesday|wednesday|thursday|friday|saturday|sunday|nach|bis|und|and|to)$/i;
+  var LAND_WORT = { deutschland: "DE", germany: "DE", allemagne: "DE", germania: "DE", alemania: "DE", niemcy: "DE",
+    "österreich": "AT", oesterreich: "AT", austria: "AT", autriche: "AT", italien: "IT", italy: "IT", italia: "IT", italie: "IT",
+    schweiz: "CH", switzerland: "CH", suisse: "CH", svizzera: "CH", frankreich: "FR", france: "FR", francia: "FR", francja: "FR",
+    spanien: "ES", spain: "ES", "españa": "ES", espana: "ES", espagne: "ES", polen: "PL", poland: "PL", polska: "PL", pologne: "PL",
+    tschechien: "CZ", czechia: "CZ", "česko": "CZ", cesko: "CZ", slowakei: "SK", slovakia: "SK", slovensko: "SK",
+    ungarn: "HU", hungary: "HU", slowenien: "SI", slovenia: "SI", slovenija: "SI", kroatien: "HR", croatia: "HR", hrvatska: "HR",
+    niederlande: "NL", netherlands: "NL", holland: "NL", nederland: "NL", belgien: "BE", belgium: "BE", belgique: "BE",
+    luxemburg: "LU", luxembourg: "LU", "dänemark": "DK", denmark: "DK", danmark: "DK", schweden: "SE", sweden: "SE", sverige: "SE",
+    "rumänien": "RO", romania: "RO", bulgarien: "BG", bulgaria: "BG", portugal: "PT", serbien: "RS", serbia: "RS", srbija: "RS",
+    griechenland: "GR", greece: "GR", norwegen: "NO", norway: "NO", norge: "NO", finnland: "FI", finland: "FI", suomi: "FI" };
+  var LADE_ZEILE = /^[\s*>•\-–]*(?:\d+[.)]\s*)?(von|ab|from|beladung|beladestelle|ladestelle|ladeort|ladeadresse|ladung|abholung|abholort|abholadresse|loading(?:\s+(?:place|address|point))?|pick[\s-]?up|shipper|origin|carico|ritiro|chargement|enl[eè]vement|origine|carga|recogida|origen|za[lł]adunek|nakl[aá]dka)\b[^:\n]{0,30}(?::|\s[–-]\s)/i;
+  var ENTLADE_ZEILE = /^[\s*>•\-–]*(?:\d+[.)]\s*)?(nach|bis|to|entladung|entladestelle|entladeort|entladeadresse|zustellung|zustelladresse|lieferung|lieferadresse|empf[aä]nger|delivery(?:\s+(?:place|address|point))?|unloading(?:\s+(?:place|address|point))?|consignee|destination|scarico|consegna|destinazione|livraison|d[eé]chargement|destino|descarga|entrega|roz[lł]adunek|vykl[aá]dka)\b[^:\n]{0,30}(?::|\s[–-]\s)/i;
+  // „from CZ 779 00 …“, „to Kaufland BG 4142 …“: das letzte Richtungswort kurz vor dem Ort bestimmt die Rolle
+  var RICHTUNG = /\b(von|ab|aus|from|ex|abholung|beladung|ladestelle|loading|pick-?up|origin|carico|chargement|desde|nach|bis|to|naar|vers|para|entladung|entladestelle|zustellung|delivery|destination|scarico|consegna|livraison)\b/gi;
+  var NACH_WORT = /^(nach|bis|to|naar|vers|para|entladung|entladestelle|zustellung|delivery|destination|scarico|consegna|livraison)$/i;
+  var KOPF_ZEILE = /^[\s*>]*(gesendet|sent|an|cc|betreff|subject|date|datum)\s*:/i;
+  var SIGNATUR_ZEILE = /\||\b(tel|fax|mobil|uid|vat|ust-?id|iban|bic)\b|www\.|@/i;
+
+  function landAusZeile(z) {
+    var funde = [];
+    String(z).toLowerCase().split(/[^a-zà-öø-ÿā-ž]+/).forEach(function (w) {
+      var l = LAND_WORT[w];
+      if (l && funde.indexOf(l) < 0) funde.push(l);
+    });
+    return funde.length === 1 ? funde[0] : "";
+  }
+
+  function ortSaeubern(s) {
+    var w = String(s || "").replace(/[.,\-–]+$/, "").split(/[ \t]+/);
+    if (!w[0] || KEIN_ORT.test(w[0])) return "";
+    while (w.length > 1 && (LAND_WORT[w[w.length - 1].toLowerCase()] || KEIN_ORT.test(w[w.length - 1]))) w.pop();
+    return w.join(" ").replace(/[.,\-–]+$/, "");
+  }
+
+  function richtungVor(text) {
+    var m, letzte = null;
+    RICHTUNG.lastIndex = 0;
+    while ((m = RICHTUNG.exec(text))) letzte = m[1];
+    return letzte ? (NACH_WORT.test(letzte) ? "entlade" : "lade") : null;
+  }
+
+  function orteInZeile(z) {
+    var out = [], belegt = [], m;
+    var frei = function (von, bis) { return !belegt.some(function (b) { return von < b[1] && bis > b[0]; }); };
+    // Tabellenzeile mit eigener Länderspalte: der Ort steht in der Spalte rechts daneben
+    ORT_SPALTE.lastIndex = 0;
+    while ((m = ORT_SPALTE.exec(z)) && out.length < 10) {
+      var ende0 = m.index + m[0].length;
+      var zelle = z.slice(ende0).replace(/^\t/, "").split("\t")[0].match(ORT_NACH_PLZ);
+      belegt.push([m.index, ende0]);
+      out.push({ land: isoLand(m[1]), plz: m[2], ort: zelle ? ortSaeubern(zelle[1]) : "", pos: m.index, ende: ende0 });
+    }
+    ORT_MUSTER.lastIndex = 0;
+    while ((m = ORT_MUSTER.exec(z)) && out.length < 10) {
+      var ende = m.index + m[0].length, nach = z.slice(ende).match(ORT_NACH_PLZ);
+      if (!frei(m.index, ende)) continue;
+      belegt.push([m.index, ende]);
+      out.push({ land: isoLand(m[1] || m[2]), plz: m[3], ort: nach ? ortSaeubern(nach[1]) : "", pos: m.index, ende: ende });
+    }
+    ORT_SCHWACH.lastIndex = 0;
+    while ((m = ORT_SCHWACH.exec(z)) && out.length < 10) {
+      var pos = m.index + m[1].length, bis = pos + m[2].length;
+      if (!frei(pos, bis)) continue;
+      var ort = ortSaeubern(m[3]);
+      if (ort) out.push({ land: "", plz: m[2], ort: ort, pos: pos, ende: bis });
+    }
+    var land = landAusZeile(z);
+    out.sort(function (a, b) { return a.pos - b.pos; });
+    out.forEach(function (o, i) {
+      if (!o.land && land) o.land = land;
+      o.richtung = richtungVor(z.slice(Math.max(i ? out[i - 1].ende : 0, o.pos - 40), o.pos));
+    });
+    return out;
+  }
+
+  function relationenFinden(text) {
+    // Signaturzeilen (|, Tel, Fax, UID, www, @) und unsere eigene Adresse in Kufstein zählen nicht.
+    // Den Verlauf nicht abschneiden: bei Weiterleitungen steht die Anfrage gerade darunter.
+    var zeilen = String(text || "").slice(0, 30000).split(/\r\n|\r|\n/);
+    var funde = [], rolle = null, rest = 0;
+    zeilen.forEach(function (z, i) {
+      if (KOPF_ZEILE.test(z)) { rolle = null; rest = 0; }
+      if (SIGNATUR_ZEILE.test(z)) { if (rest) rest--; return; }
+      // „Beladung:“/„Entladung:“ gilt für diese Zeile und den Adressblock darunter
+      var marke = LADE_ZEILE.test(z) ? "lade" : ENTLADE_ZEILE.test(z) ? "entlade" : null;
+      if (marke) { rolle = marke; rest = 4; }
+      orteInZeile(z).forEach(function (o) {
+        if (o.plz === "6330" && (o.land === "AT" || !o.land) &&
+            /kufstein|stadtplatz|logix/i.test(zeilen.slice(Math.max(0, i - 2), i + 2).join(" "))) return;
+        o.zeile = i; o.rolle = o.richtung || (rest > 0 ? rolle : null);
+        funde.push(o);
+      });
+      if (rest) rest--;
+    });
+
+    var plzOhne = function (p) { return String(p || "").replace(/[\s-]/g, ""); };
+    var gleich = function (a, b) { return a.land === b.land && plzOhne(a.plz) === plzOhne(b.plz); };
+    var ort = function (f) { return { land: f.land, plz: f.plz, ort: f.ort }; };
+    var rel = [], vorschlag = null;
+    // 1) Genau zwei Orte in einer Zeile („DE-86473 → DE-28197“, Tabellenzeile) – je Zeile eine Relation.
+    //    Zeilen mit mehr Orten („von D-59457 nach IT-67100 + IT-04010 …“) nur als Vorschlag, falls sonst nichts passt.
+    var proZeile = {};
+    funde.forEach(function (f) { (proZeile[f.zeile] = proZeile[f.zeile] || []).push(f); });
+    Object.keys(proZeile).forEach(function (k) {
+      var l = proZeile[k];
+      if (l.length < 2 || gleich(l[0], l[l.length - 1])) return;
+      if (l.length === 2) rel.push({ von: ort(l[0]), nach: ort(l[1]) });
+      else if (!vorschlag) vorschlag = { von: ort(l[0]), nach: ort(l[l.length - 1]), unsicher: true };
+    });
+    // 2) Beladung/Entladung (Block oder Richtungswort): jede Entladestelle mit der Ladestelle davor
+    if (!rel.length) {
+      var lade = null;
+      funde.forEach(function (f) {
+        if (f.rolle === "lade") lade = f;
+        else if (f.rolle === "entlade" && lade && !gleich(lade, f)) rel.push({ von: ort(lade), nach: ort(f) });
+      });
+      // Eine Ladestelle, mehrere Entladestellen: vielleicht ein LKW mit mehreren Stopps
+      if (rel.length > 1 && rel.every(function (r) { return gleich(r.von, rel[0].von); })) rel.forEach(function (r) { r.mehrstopp = true; });
+    }
+    if (!rel.length && vorschlag) rel.push(vorschlag);
+    // 3) Sonst die ersten zwei verschiedenen Orte (bei mehr als zwei nur ein Vorschlag)
+    if (!rel.length) {
+      var eins = [];
+      funde.forEach(function (f) { if (!eins.some(function (o) { return gleich(o, f); })) eins.push(f); });
+      if (eins.length >= 2) rel.push({ von: ort(eins[0]), nach: ort(eins[1]), unsicher: eins.length > 2 });
+    }
+    // Doppelte Relationen (z. B. aus Betreff und Text) zusammenfassen, Ortsnamen dabei ergänzen
+    var gesehen = {};
+    return rel.filter(function (r) {
+      var k = r.von.land + plzOhne(r.von.plz) + ">" + r.nach.land + plzOhne(r.nach.plz), alt = gesehen[k];
+      if (alt) {
+        if (!alt.von.ort) alt.von.ort = r.von.ort;
+        if (!alt.nach.ort) alt.nach.ort = r.nach.ort;
+        return false;
+      }
+      gesehen[k] = r;
+      return true;
+    }).slice(0, 40);
+  }
+
+  // Interne Weiterleitungen: externe Absender aus den Von-/From-Zeilen im Text
+  function externeAbsender(text) {
+    var t = String(text || "").slice(0, 20000);
+    var zeilen = t.split(/\r\n|\r|\n/);
+    var adrRe = /[^\s<>"'(),;:\[\]]+@[^\s<>"'(),;:\[\]]+\.[a-z]{2,}/gi;
+    var out = [];
+    function nehmen(adr, name) {
+      adr = adr.toLowerCase();
+      if (out.length >= 3 || domainVon(adr) === "logix-spedition.at" || out.some(function (o) { return o.email === adr; })) return;
+      out.push({ email: adr, displayName: name || null });
+    }
+    // Kopfzeilen der weitergeleiteten Mail; steht die Adresse nicht in derselben Zeile, dann in der nächsten
+    zeilen.forEach(function (z, i) {
+      var m = z.replace(/^[\s*> ​_-]+/, "").match(/^(?:Von|From|Absender|Sender|De|Da|Od)[\s ]*:(.*)$/i);
+      if (!m) return;
+      var wert = m[1].trim() || zeilen[i + 1] || "";
+      var adr = (wert.match(adrRe) || [])[0];
+      if (!adr) return;
+      nehmen(adr, wert.replace(/<[^>]*>|\[mailto:[^\]]*\]/gi, "").split(adr).join("").replace(/["'*<>]/g, "").trim());
+    });
+    // Ohne erkennbare Kopfzeile: jede externe Adresse aus dem Text
+    if (!out.length) (t.match(adrRe) || []).forEach(function (a) { nehmen(a, null); });
+    return out;
+  }
+
+  function herkunftZeigen() {
+    var ziel = $("herkunft");
+    if (!ziel) return;
+    var liste = [];
+    try { liste = externeAbsender(zustand.mailText); } catch (e) { liste = []; }
+    ziel.innerHTML = liste.length ? '<div class="box gelb"><b>Weitergeleitet – ursprünglicher Absender</b>' + liste.map(function (a) {
+      return '<div class="zeile" style="align-items:center;margin-top:4px"><span style="flex:1;word-break:break-all">' +
+        (a.displayName ? esc(a.displayName) + " · " : "") + esc(a.email) + '</span><button type="button" class="chip" data-pruefen="' +
+        esc(a.email) + '" data-name="' + esc(a.displayName || "") + '">Prüfen</button></div>';
+    }).join("") + "</div>" : "";
+  }
+
+  function orteAusMailLesen(item, mail) {
+    if (!item.body || !item.body.getAsync) { mail.text = ""; anfrageAusMail(mail); kiVielleicht(mail); buchhaltungPruefen(); return; }
+    function fertig(text) {
+      if (!zustand.anfrage || zustand.anfrage.mail !== mail) return;
+      zustand.mailText = text;
+      mail.text = text;
+      anfrageAusMail(mail);
+      herkunftZeigen();
+      kiVielleicht(mail);
+      buchhaltungPruefen();
+    }
+    // HTML lesen, damit Tabellen als Zeilen mit Spalten ankommen; sonst der Text von Outlook
+    item.body.getAsync(Office.CoercionType.Html, function (res) {
+      if (res.status === Office.AsyncResultStatus.Succeeded && res.value) { fertig(htmlZuText(res.value)); return; }
+      item.body.getAsync(Office.CoercionType.Text, function (r2) {
+        fertig(r2.status === Office.AsyncResultStatus.Succeeded ? r2.value || "" : "");
+      });
+    });
+  }
+
+  function ortText(o) { return [o.land, o.plz, o.ort].filter(Boolean).join(" "); }
+
+  // ---------- Anfrage: alle Relationen der Mail, gerechnet in logix.f_outlook_preise ----------
+  function anfrageAusMail(mail) {
+    var a = zustand.anfrage;
+    if (!a || a.mail !== mail || a.quelle === "ki" || !preisDarf()) return;
+    var rel = relationenFinden(mail.betreff + "\n" + mail.text);
+    a.unsicher = rel.some(function (r) { return r.unsicher; });
+    a.hinweis = rel.some(function (r) { return r.mehrstopp; }) ?
+      "Eine Ladestelle, mehrere Entladestellen: Fährt ein LKW alle an, gilt der Preis bis zur letzten Stelle plus Stopps." : "";
+    a.eingabe = rel.map(function (r) {
+      return { von_land: r.von.land, von_plz: r.von.plz, von_ort: r.von.ort,
+        nach_land: r.nach.land, nach_plz: r.nach.plz, nach_ort: r.nach.ort, kuehl: false };
+    });
+    a.details = [];
+    if (!zustand.preis.manuell) { $("preisErgebnis").innerHTML = ""; kurzSetzen(""); }
+    if (a.eingabe.length) {
+      if (!zustand.preis.manuell) preisAufklappen();
+      anfrageRechnen();
+      return;
+    }
+    a.ergebnis = [];
+    anfrageZeigen();
+    if (!zustand.preis.manuell) {
+      formularSetzen("", "", "", "");
+      if (!preisVorliebeOffen()) preisAufklappen(false); else preisRechnen();
+    }
+  }
+
+  function zielWert() { var z = zahlAusFeld("pZiel"); return z == null || isNaN(z) ? 10 : z; }
+
+  function anfrageRechnen() {
+    var a = zustand.anfrage;
+    if (!a || !a.eingabe.length) return;
+    var lauf = ++a.lauf;
+    a.fehler = "";
+    if (a.eingabe.length > 1) { a.rechnet = true; anfrageZeigen(); }
+    rpc("logix", "f_outlook_preise", { p_relationen: a.eingabe, p_ziel_db: zielWert() }).then(function (r) {
+      if (zustand.anfrage !== a || lauf !== a.lauf) return;
+      var liste = (r && r.relationen) || [];
+      liste.forEach(function (x) { x.extra = a.details[x.nr - 1] || null; });
+      // Ohne KI: Treffer ohne erkennbares Land sind meist keine Orte (z. B. „2026 Abholung“)
+      if (a.quelle === "mail") liste = liste.filter(function (x) { return x.status !== "land_fehlt"; });
+      a.rechnet = false;
+      a.ergebnis = liste;
+      ptvNachholen(a);
+      anfrageZeigen();
+    }).catch(function (e) {
+      if (zustand.anfrage !== a || lauf !== a.lauf || e instanceof AuthFehler) return;
+      a.rechnet = false;
+      a.fehler = e.message;
+      anfrageZeigen();
+    });
+  }
+
+  // ---------- PTV: echte km für Strecken, die noch nicht im km-Speicher sind (Edge Function ptv-km) ----------
+  var PTV_URL = SUPABASE_URL + "/functions/v1/ptv-km";
+  var PTV_MELDUNG = { nicht_eingerichtet: "Für die km fehlt der PTV-Schlüssel (Supabase-Secret PTV_API_KEY).",
+    schluessel_ungueltig: "PTV lehnt den Schlüssel ab.", limit: "Tageslimit für PTV-Abfragen erreicht." };
+
+  function ptvAufruf(relationen) {
+    return token().then(function (t) {
+      return fetch(PTV_URL, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify({ relationen: relationen })
+      });
+    }).then(function (r) {
+      if (r.status === 401) { abmelden(); throw new AuthFehler(); }
+      return r.json().catch(function () { return { status: "fehler" }; });
+    });
+  }
+
+  // Einmal je Anfrage: Strecken mit Länderdurchschnitt oder ohne km bei PTV rechnen, dann neu rechnen
+  function ptvNachholen(a) {
+    // Liest die KI gerade, kommt gleich eine neue Liste – dann erst für diese PTV fragen
+    if (a.ptvVersucht || a.kiLaeuft) return;
+    var offen = a.ergebnis.filter(function (x) {
+      return (x.status === "km_fehlt" || richtwert(x)) && !teilladung(x) && x.von && x.nach && x.von.land && x.nach.land &&
+        (x.von.plz || x.von.ort) && (x.nach.plz || x.nach.ort);
+    });
+    if (!offen.length) return;
+    a.ptvVersucht = true;
+    a.ptvLaeuft = true;
+    // Die Edge Function nimmt höchstens 15 Strecken je Aufruf – längere Listen in Paketen nacheinander
+    var pakete = [], ohne = 0, meldung = "";
+    for (var i = 0; i < offen.length; i += 15) pakete.push(offen.slice(i, i + 15));
+    pakete.reduce(function (kette, paket) {
+      return kette.then(function () {
+        if (meldung || zustand.anfrage !== a) return;
+        return ptvAufruf(paket.map(function (x) {
+          return { von_land: x.von.land, von_plz: x.von.plz || "", von_ort: x.von.ort || "",
+            nach_land: x.nach.land, nach_plz: x.nach.plz || "", nach_ort: x.nach.ort || "" };
+        })).then(function (p) {
+          if (p.status !== "ok") { meldung = PTV_MELDUNG[p.status] || p.meldung || "PTV nicht erreichbar."; return; }
+          ohne += (p.ergebnisse || []).filter(function (e) { return e.status !== "ok"; }).length;
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (zustand.anfrage !== a) return;
+      a.ptvLaeuft = false;
+      if (meldung) { a.ptvMeldung = meldung; anfrageZeigen(); return; }
+      a.ptvMeldung = ohne ? (ohne === 1 ? "Eine Strecke" : ohne + " Strecken") + " findet PTV nicht – dort die km eintragen." : "";
+      anfrageRechnen();
+    }).catch(function (e) {
+      if (e instanceof AuthFehler || zustand.anfrage !== a) return;
+      a.ptvLaeuft = false;
+      a.ptvMeldung = "PTV nicht erreichbar: " + e.message;
+      anfrageZeigen();
+    });
+  }
+
+  // Rechner-Formular: mit beiden PLZ, aber ohne gespeicherte km einmal PTV fragen
+  function formPtv(r) {
+    var vp = $("pVonPlz").value.trim(), np = $("pNachPlz").value.trim();
+    if (!r || !(r.status === "km_fehlt" || r.km_quelle === "relation_schnitt") || !vp || !np || zahlAusFeld("pKm") != null) return;
+    var von = $("pVonLand").value, nach = $("pNachLand").value, k = [von, vp, nach, np].join("|");
+    if (zustand.preis.ptvVersucht[k]) return;
+    zustand.preis.ptvVersucht[k] = true;
+    $("preisErgebnis").insertAdjacentHTML("afterbegin", '<div class="laden" id="ptvLaeuft">PTV rechnet die km …</div>');
+    var fertig = function (text) { var w = $("ptvLaeuft"); if (w) w.outerHTML = text ? '<div class="klein warn">' + esc(text) + "</div>" : ""; };
+    ptvAufruf([{ von_land: von, von_plz: vp, von_ort: "", nach_land: nach, nach_plz: np, nach_ort: "" }]).then(function (p) {
+      var e = p && p.ergebnisse && p.ergebnisse[0];
+      if (p.status === "ok" && e && e.status === "ok") { fertig(""); preisRechnen(); return; }
+      fertig(p.status !== "ok" ? (PTV_MELDUNG[p.status] || "PTV nicht erreichbar.") : "PTV findet die PLZ nicht – bitte die km eintragen.");
+    }).catch(function (e) { if (!(e instanceof AuthFehler)) fertig("PTV nicht erreichbar."); });
+  }
+
+  function anfrageNeuRechnen() {
+    var a = zustand.anfrage;
+    if (a && a.ergebnis && a.ergebnis.length > 1) anfrageRechnen();
+  }
+
+  function anfrageZeigen() {
+    var a = zustand.anfrage;
+    if (!a) { $("preisListe").innerHTML = ""; return; }
+    var liste = a.ergebnis || [], h = "";
+    if (a.fehler) h += '<div class="box rot"><b>Rechnung fehlgeschlagen</b>' + esc(a.fehler) + "</div>";
+    if (a.rechnet) h += '<div class="laden">Rechne ' + a.eingabe.length + " Relationen …</div>";
+    else if (liste.length === 1) h += einzelHtml(a, liste[0]);
+    else if (liste.length > 1) h += listeHtml(a, liste);
+    if (a.ptvLaeuft) h += '<div class="laden">PTV rechnet die km …</div>';
+    else if (a.ptvMeldung) h += '<div class="warn klein">' + esc(a.ptvMeldung) + "</div>";
+    if (a.hinweis) h += '<div class="box gelb">' + esc(a.hinweis) + "</div>";
+    h += kiZeile(a);
+    $("preisListe").innerHTML = h;
+  }
+
+  var QUELLE_TEXT = { ortsliste: "PLZ aus unseren Adressen ergänzt", ortsliste_land: "Land aus unseren Adressen ergänzt" };
+  // Ohne PTV-km für die PLZ rechnet der Rechner mit dem Länderdurchschnitt – der Preis ist dann nur ein Richtwert
+  function richtwert(x) { return !!(x.preis && x.status === "ok" && x.preis.km_quelle === "relation_schnitt"); }
+  // Teilladungen bieten wir nicht an; falls doch, wird von Hand gerechnet (Edin 03.11.2026) – also keinen Preis zeigen
+  function teilladung(x) { return !!(x.extra && x.extra.teilladung); }
+  var TEILLADUNG_TEXT = "Teilladung – bieten wir nicht an; falls doch, von Hand rechnen";
+  function relOrt(o) { return ortText(o || {}) || "Ladeort?"; }
+
+  function relNotiz(x) {
+    var e = x.extra || {}, t = [], w = [];
+    [e.fahrzeug, e.menge, e.termin].forEach(function (s) { if (s) t.push(s); });
+    if (teilladung(x)) w.push(TEILLADUNG_TEXT);
+    if (x.von && QUELLE_TEXT[x.von.quelle]) w.push("Ladeort: " + QUELLE_TEXT[x.von.quelle]);
+    if (x.nach && QUELLE_TEXT[x.nach.quelle]) w.push("Entladeort: " + QUELLE_TEXT[x.nach.quelle]);
+    if (x.status === "land_fehlt") w.push(!x.von || !(x.von.land || x.von.plz || x.von.ort) ? "Ladeort steht nicht in der Mail – im Rechner wählen" : "Land unklar – im Rechner wählen");
+    if (x.status === "km_fehlt") w.push("Keine km bekannt – im Rechner eintragen");
+    if (richtwert(x) && !teilladung(x)) w.push("km sind nur der Ø aller Touren zwischen den Ländern – km prüfen, sonst ist der Preis falsch");
+    if (e.hinweis) w.push(e.hinweis);
+    return (t.length ? '<div class="klein">' + esc(t.join(" · ")) + "</div>" : "") +
+      (w.length ? '<div class="warn">' + esc(w.join(" · ")) + "</div>" : "");
+  }
+
+  // Eine Relation: wie bisher in den Rechner übernehmen und ausführlich zeigen (nur beim ersten Anzeigen)
+  function einzelHtml(a, x) {
+    var p = zustand.preis, vonKi = a.quelle === "ki";
+    if (!p.manuell && !x.angezeigt) {
+      x.angezeigt = true;
+      formularSetzen(x.von.land || "", x.von.plz || "", x.nach.land || "", x.nach.plz || "");
+      $("pKuehl").checked = !!x.kuehl;
+      if (teilladung(x)) {
+        kurzSetzen("Teilladung", true);
+        $("preisErgebnis").innerHTML = '<div class="box gelb"><b>Teilladung</b>Bieten wir nicht an. Falls doch, bitte von Hand rechnen.</div>';
+      } else if (x.preis) {
+        p.ergebnis = x.preis;
+        kurzSetzen(x.status === "ok" ? isoLand(x.preis.von) + " → " + isoLand(x.preis.nach) + ": " + (richtwert(x) ? "≈ " : "") + euro(x.preis.angebot) : "");
+        $("pKm").placeholder = x.preis.km ? zahl(x.preis.km) + " (automatisch)" : "automatisch";
+        $("preisErgebnis").innerHTML = preisHtml(x.preis);
+        fraechterLaden(x.preis);
+      } else {
+        kurzSetzen("");
+        $("preisErgebnis").innerHTML = '<div class="box gelb"><b>Land unklar</b>Bitte Von- und Nach-Land wählen.</div>';
+      }
+    }
+    var uebernommen = !p.manuell;
+    return '<div class="mailfund"><span class="klein">' +
+      (uebernommen ? (vonKi ? "Von der KI aus der Mail gelesen: " : "Aus der Mail übernommen: ") : "In der Mail erkannt: ") +
+      "<b>" + esc(relOrt(x.von)) + " → " + esc(relOrt(x.nach)) + "</b>" + (uebernommen ? " – bitte prüfen." : "") +
+      (a.unsicher ? " Mehr als zwei Orte in der Mail, das ist nur ein Vorschlag." : "") + relNotiz(x) + "</span>" +
+      (uebernommen ? "" : '<button type="button" class="chip" data-rel="0">Übernehmen</button>') + "</div>";
+  }
+
+  // Mehrere Relationen: Liste mit Preis je Relation, Details im Rechner darunter
+  function listeHtml(a, liste) {
+    var vonKi = a.quelle === "ki";
+    if (!zustand.preis.manuell) {
+      kurzSetzen(liste.length + " Relationen");
+      formularSetzen("", "", "", "");
+      $("preisErgebnis").innerHTML = "";
+    }
+    var h = '<div class="anfrage-kopf"><span><b>' + liste.length + " Relationen</b> " +
+      (vonKi ? "von der KI aus der Mail gelesen" : "aus der Mail") + " – bitte prüfen</span></div>";
+    liste.forEach(function (x, i) {
+      var p = x.preis || {}, tl = teilladung(x);
+      var ok = x.status === "ok" && !tl;
+      h += '<div class="rel"><div class="wo"><b>' + (i + 1) + ".</b> " + esc(relOrt(x.von)) + " → " + esc(relOrt(x.nach)) + "</div>" +
+        '<div class="wie"><span class="betrag' + (tl ? ' richtwert">Teilladung' : (richtwert(x) ? ' richtwert" title="Nur ein Richtwert">≈ ' : '">') + (ok ? euro(p.angebot) : "–")) +
+        '</span><span class="klein">' + (ok ? zahl(p.km) + " km · DB " + dez(p.db_pct, 1, 0) + " %" : "") + (x.kuehl ? " · Kühlauflieger" : "") + "</span>" +
+        '<button type="button" class="chip" data-rel="' + i + '">Im Rechner</button></div>' + relNotiz(x) + "</div>";
+    });
+    return h + '<div class="aktionen"><button type="button" class="knopf" id="alleKopieren">Alle Preise kopieren</button></div>';
+  }
+
+  function alleText(a) {
+    return a.ergebnis.map(function (x, i) {
+      var p = x.preis || {};
+      return (i + 1) + ". " + relOrt(x.von) + " → " + relOrt(x.nach) + (x.kuehl ? " (Kühlauflieger)" : "") + ": " +
+        (teilladung(x) ? "Teilladung – von Hand rechnen" : x.status !== "ok" ? (x.status === "km_fehlt" ? "km fehlen" : "Ort prüfen") :
+          richtwert(x) ? "ca. " + euro(p.angebot) + " (Richtwert, km prüfen)" : euro(p.angebot));
+    }).join("\n");
+  }
+
+  // ---------- KI-Erkennung: Claude liest die Anfrage (Edge Function outlook-relationen), gerechnet wird wie oben ----------
+  var KI_URL = SUPABASE_URL + "/functions/v1/outlook-relationen";
+  var ANFRAGE_WORT = /(preis|price|prix|precio|prezzo|cena|anfrage|angebot|offerte|quote|quotation|offer|pricing|\brates?\b|all-in|richiesta|offerta|quotazione|tariffa|devis|cotation|cotizaci|presupuesto|oferta|zapytanie|wycena|popt[aá]vk|nab[ií]dk)/i;
+  var KI_MELDUNG = { nicht_eingerichtet: "Die KI-Erkennung ist noch nicht eingerichtet.",
+    limit: "Tageslimit der KI-Erkennung erreicht.", abgelehnt: "Die KI hat diese Mail nicht gelesen." };
+
+  // Automatisch nur bei Mails, die nach Preisanfrage aussehen; Newsletter nie
+  function kiVielleicht(mail) {
+    var a = zustand.anfrage;
+    if (!a || a.mail !== mail || mail.text == null || mail.massenmail == null || !preisDarf()) return;
+    if (mail.massenmail || !ANFRAGE_WORT.test(mail.betreff + " " + mail.text.slice(0, 4000))) { anfrageZeigen(); return; }
+    kiLesen(mail, false);
+  }
+
+  function kiZeile(a) {
+    if (!a.mail || a.mail.text == null) return "";
+    if (a.kiLaeuft) return '<div class="laden">KI liest die Anfrage …</div>';
+    return '<div class="anfrage-kopf"><span class="klein">' + esc(a.kiMeldung || "") + "</span>" +
+      '<button type="button" class="chip" id="kiLesen">' + (a.quelle === "ki" ? "Neu mit KI lesen" : "Mit KI lesen") + "</button></div>";
+  }
+
+  function kiLesen(mail, neu) {
+    var a = zustand.anfrage;
+    if (!a || a.mail !== mail || mail.text == null) return;
+    var alt = !neu && mail.id && zustand.kiCache[mail.id];
+    if (alt) { kiErgebnis(a, alt); return; }
+    a.kiLaeuft = true;
+    a.kiMeldung = "";
+    anfrageZeigen();
+    if (!preisOffen() && !zustand.preis.manuell && !a.ergebnis.length) kurzSetzen("KI liest die Anfrage …", true);
+    token().then(function (t) {
+      return fetch(KI_URL, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify({ betreff: mail.betreff, text: mail.text })
+      });
+    }).then(function (r) {
+      if (r.status === 401) { abmelden(); throw new AuthFehler(); }
+      return r.json().catch(function () { return { status: "fehler", meldung: "Antwort nicht lesbar (" + r.status + ")" }; });
+    }).then(function (k) {
+      k = k || {};
+      if (k.status === "ok" && mail.id) zustand.kiCache[mail.id] = k;
+      if (zustand.anfrage !== a) return;
+      kiErgebnis(a, k);
+    }).catch(function (e) {
+      if (e instanceof AuthFehler || zustand.anfrage !== a) return;
+      a.kiLaeuft = false;
+      a.kiMeldung = "KI nicht erreichbar: " + e.message;
+      anfrageZeigen();
+    });
+  }
+
+  function kiErgebnis(a, k) {
+    a.kiLaeuft = false;
+    a.kiMeldung = "";
+    if ($("preisKurz").textContent === "KI liest die Anfrage …") kurzSetzen("");
+    if (k.status === "ok" && k.relationen && k.relationen.length) {
+      a.quelle = "ki";
+      a.unsicher = false;
+      a.details = k.relationen;
+      a.eingabe = k.relationen.map(function (r) {
+        return { von_land: r.von_land, von_plz: r.von_plz, von_ort: r.von_ort,
+          nach_land: r.nach_land, nach_plz: r.nach_plz, nach_ort: r.nach_ort, kuehl: r.kuehl === true };
+      });
+      a.hinweis = [k.hinweis, k.gekuerzt ? "Die Mail war sehr lang, die KI hat nur den Anfang gelesen." : ""].filter(Boolean).join(" ");
+      a.ergebnis = [];
+      a.ptvVersucht = false;
+      a.ptvMeldung = "";
+      if (!zustand.preis.manuell) { preisAufklappen(); $("preisErgebnis").innerHTML = ""; }
+      anfrageRechnen();
+      if (a.eingabe.length === 1) anfrageZeigen();
+      return;
+    }
+    if (k.status === "ok") a.kiMeldung = k.ist_preisanfrage ? (k.hinweis || "Die KI findet im Text keine Relation.") : "Laut KI keine Preisanfrage.";
+    else a.kiMeldung = KI_MELDUNG[k.status] || k.meldung || "KI-Erkennung fehlgeschlagen.";
+    if (a.ergebnis && a.ergebnis.length) ptvNachholen(a);
+    anfrageZeigen();
+  }
+
+  function landSetzen(id, code) {
+    var sel = $(id);
+    if (code && !Array.prototype.some.call(sel.options, function (o) { return o.value === code; })) {
+      var o = document.createElement("option");
+      o.value = code; o.textContent = code;
+      sel.appendChild(o);
+    }
+    sel.value = code || "";
+  }
+
+  function formularSetzen(vonLand, vonPlz, nachLand, nachPlz) {
+    landSetzen("pVonLand", vonLand);
+    $("pVonPlz").value = vonPlz || "";
+    landSetzen("pNachLand", nachLand);
+    $("pNachPlz").value = nachPlz || "";
+    $("pKm").value = "";
+  }
+
+  function preisRechnenSpaeter() {
+    clearTimeout(zustand.preis.timer);
+    zustand.preis.timer = setTimeout(preisRechnen, 600);
+  }
+
+  function zahlAusFeld(id) {
+    var t = $(id).value.trim().replace(/\s/g, "").replace(",", ".");
+    if (t === "") return null;
+    var n = Number(t);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function preisRechnen() {
+    clearTimeout(zustand.preis.timer);
+    var von = $("pVonLand").value, nach = $("pNachLand").value;
+    var km = zahlAusFeld("pKm"), ziel = zahlAusFeld("pZiel");
+    var ziel_ = ziel == null ? 10 : ziel;
+    if (!von || !nach) {
+      // Liste mit mehreren Relationen: der Rechner bleibt leer, bis eine Relation übernommen wird
+      if (zustand.anfrage && zustand.anfrage.ergebnis && zustand.anfrage.ergebnis.length > 1) { $("preisErgebnis").innerHTML = ""; return; }
+      kurzSetzen("");
+      $("preisErgebnis").innerHTML = '<p class="klein">Von- und Nach-Land wählen. Mit PLZ nimmt der Rechner, wenn vorhanden, die km aus unserem PTV-Speicher.</p>';
+      return;
+    }
+    if (isNaN(km) || (km != null && (km <= 0 || km > 10000))) {
+      $("preisErgebnis").innerHTML = '<div class="box gelb"><b>km prüfen</b>Bitte eine Zahl zwischen 1 und 10.000 eingeben.</div>';
+      return;
+    }
+    if (isNaN(ziel_) || ziel_ < 0 || ziel_ >= 95) {
+      $("preisErgebnis").innerHTML = '<div class="box gelb"><b>Ziel-DB prüfen</b>Bitte einen Wert zwischen 0 und 94 % eingeben.</div>';
+      return;
+    }
+    var lauf = ++zustand.preis.lauf;
+    $("preisErgebnis").innerHTML = '<div class="laden">Rechne …</div>';
+    rpc("logix", "f_outlook_preis", {
+      p_von_land: von, p_nach_land: nach, p_km: km, p_ziel_db: ziel_,
+      p_von_plz: $("pVonPlz").value.trim() || null, p_nach_plz: $("pNachPlz").value.trim() || null,
+      p_kuehl: $("pKuehl").checked
+    }).then(function (r) {
+      if (lauf !== zustand.preis.lauf) return;
+      zustand.preis.ergebnis = r;
+      kurzSetzen(r && r.status === "ok" ? isoLand(r.von) + " → " + isoLand(r.nach) + ": " + euro(r.angebot) : "");
+      $("pKm").placeholder = r && r.km ? zahl(r.km) + " (automatisch)" : "automatisch";
+      $("preisErgebnis").innerHTML = preisHtml(r);
+      fraechterLaden(r);
+      formPtv(r);
+    }).catch(function (e) {
+      if (lauf !== zustand.preis.lauf || e instanceof AuthFehler) return;
+      kurzSetzen("");
+      $("preisErgebnis").innerHTML = '<div class="box rot"><b>Rechnung fehlgeschlagen</b>' + esc(e.message) + "</div>";
+    });
+  }
+
+  var KM_QUELLE = {
+    eingabe: "eingegeben",
+    ptv: "PTV-Speicher",
+    ptv_gegenrichtung: "PTV-Speicher (Gegenrichtung)",
+    relation_schnitt: "Ø dieser Relation"
+  };
+
+  function preisHtml(r) {
+    if (!r || r.status === "eingabe_fehlt") return '<p class="klein">Von- und Nach-Land wählen.</p>';
+    var rel = isoLand(r.von) + " → " + isoLand(r.nach);
+    if (r.status === "km_fehlt") {
+      return '<div class="box gelb"><b>km eintragen</b>Für ' + esc(rel) + " gibt es keine eigene Tourenhistorie und keine km im PTV-Speicher. " +
+        "Bitte die km eintragen (z. B. aus Map&amp;Guide in Translogica).</div>";
+    }
+    var h = '<div class="karte"><div class="unter">Empfohlener Angebotspreis ' + esc(rel) + (r.kuehl ? " · Kühlauflieger" : "") + "</div>" +
+      '<div class="gross">' + (r.km_quelle === "relation_schnitt" ? "≈ " : "") + euro(r.angebot) + "</div>" +
+      '<div class="klein">' + dez(r.angebot_eur_km, 2) + " €/km · " + zahl(r.km) + " km · Ziel-DB " + dez(r.ziel_db_pct, 1, 0) + " % · aufgerundet auf 10 €</div>";
+    if (r.km_quelle === "relation_schnitt") {
+      h += '<div class="box gelb" style="margin-top:8px"><b>Nur ein Richtwert</b>Die ' + zahl(r.km) +
+        " km sind der Durchschnitt unserer Touren zwischen diesen Ländern, nicht die echte Strecke. Bitte die km eintragen (z. B. aus Map&amp;Guide in Translogica).</div>";
+    }
+    h += "<dl>" +
+      zeile("Einkauf geschätzt", euro(r.einkauf) + " (" + dez(r.einkauf_eur_km, 2) + " €/km)") +
+      zeile(r.untergrenze_aktiv ? "DB rechnerisch" : "DB", euro(r.db_eur) + " (" + dez(r.db_pct, 1, 0) + " %)") +
+      zeile("km", zahl(r.km) + " · " + esc(KM_QUELLE[r.km_quelle] || r.km_quelle));
+    if (r.km_ptv != null) {
+      h += zeile("PTV", zahl(r.km_ptv) + " km" + (r.fahrzeit_h != null ? ", " + dez(r.fahrzeit_h, 1) + " h" : "") +
+        (r.maut_eur != null ? ", Maut " + euro(r.maut_eur) : "") + (r.ptv_beispiel ? "<br><span class=\"klein\">" + esc(r.ptv_beispiel) + "</span>" : ""));
+    }
+    if (r.historie) {
+      var hi = r.historie;
+      h += zeile("Historie", zahl(hi.touren) + " Touren, Verkauf Ø " + dez(hi.verkauf_eur_km, 2) + " €/km, Quote " + dez(hi.db_quote, 1) +
+        " %, letzte Tour " + datum(hi.letzte_tour));
+    } else {
+      h += zeile("Historie", "keine eigenen Touren");
+    }
+    if (r.markt && r.markt.ampel) h += zeile("Marktlage", esc(r.markt.ampel) + " (Stand " + datum(r.markt.datum) + ")");
+    h += "</dl>";
+
+    var notizen = (r.hinweise || []).map(function (t) { return "<li>" + esc(t) + "</li>"; });
+    if (r.untergrenze_aktiv) {
+      notizen.push("<li>Auf Kurzstrecke kostet der Frächter meist mehr als km × Satz – DB mit dem echten Frächterpreis prüfen.</li>");
+    }
+    if (r.maut_eur != null && r.einkauf > 0 && r.maut_eur / r.einkauf > 0.2) {
+      notizen.push("<li>Mautanteil am Einkauf " + dez(r.maut_eur / r.einkauf * 100, 0) + " % – Verhandlungsargument beim Frächter.</li>");
+    }
+    (r.warnungen || []).forEach(function (t) { notizen.push('<li class="warn">' + esc(t) + "</li>"); });
+    if (notizen.length) h += '<ul class="notiz">' + notizen.join("") + "</ul>";
+
+    h += '<div class="aktionen"><button class="knopf" type="button" id="preisKopieren">Preis kopieren</button>' +
+      '<a class="knopf hell" target="_blank" rel="noopener" href="' + COCKPIT + "/preisrechner?von=" + encodeURIComponent(r.von) +
+      "&nach=" + encodeURIComponent(r.nach) + '">Im Cockpit öffnen</a></div><div id="frVorschlag"></div></div>';
+    return h;
+  }
+
+  function preisText(r) {
+    var von = $("pVonLand").value + ($("pVonPlz").value.trim() ? " " + $("pVonPlz").value.trim() : "");
+    var nach = $("pNachLand").value + ($("pNachPlz").value.trim() ? " " + $("pNachPlz").value.trim() : "");
+    return von + " → " + nach + ", " + zahl(r.km) + " km" + (r.kuehl ? ", Kühlauflieger" : "") + ": " + euro(r.angebot);
+  }
+
+  function kopieren(text) {
+    function altWeg() {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(t);
+      return ok ? Promise.resolve() : Promise.reject(new Error("Kopieren nicht möglich"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(altWeg);
+    return altWeg();
+  }
+
+  $("preisForm").addEventListener("submit", function (ev) { ev.preventDefault(); zustand.preis.manuell = true; preisRechnen(); });
+  ["pVonLand", "pNachLand", "pKuehl"].forEach(function (id) {
+    $(id).addEventListener("change", function () { zustand.preis.manuell = true; anfrageZeigen(); preisRechnen(); });
+  });
+  ["pVonPlz", "pNachPlz", "pKm", "pZiel"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      zustand.preis.manuell = true;
+      if (id === "pZiel") {
+        zielChipsMarkieren();
+        clearTimeout(zustand.anfrageTimer);
+        zustand.anfrageTimer = setTimeout(anfrageNeuRechnen, 600);
+      }
+      anfrageZeigen();
+      preisRechnenSpaeter();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("button.chip[data-ziel]"), function (b) {
+    b.addEventListener("click", function () { zielSetzen(b.getAttribute("data-ziel")); preisRechnen(); anfrageNeuRechnen(); });
+  });
+  $("preisListe").addEventListener("click", function (ev) {
+    var a = zustand.anfrage, b = ev.target;
+    if (!a || !b) return;
+    if (b.id === "kiLesen") { kiLesen(a.mail, true); return; }
+    if (b.id === "alleKopieren") {
+      kopieren(alleText(a)).then(function () { b.textContent = "Kopiert"; }, function () { b.textContent = "Kopieren nicht möglich"; });
+      setTimeout(function () { b.textContent = "Alle Preise kopieren"; }, 2000);
+      return;
+    }
+    var i = b.getAttribute ? b.getAttribute("data-rel") : null;
+    var x = i == null ? null : a.ergebnis[Number(i)];
+    if (!x) return;
+    if (a.ergebnis.length === 1) {
+      // „Übernehmen“: Rechner wieder auf die Relation aus der Mail setzen
+      zustand.preis.manuell = false;
+      x.angezeigt = false;
+      anfrageZeigen();
+      return;
+    }
+    zustand.preis.manuell = true;
+    formularSetzen(x.von.land || "", x.von.plz || "", x.nach.land || "", x.nach.plz || "");
+    $("pKuehl").checked = !!x.kuehl;
+    preisRechnen();
+    $("preisForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("preisErgebnis").addEventListener("click", function (ev) {
+    var b = ev.target;
+    var k = b && b.closest ? b.closest("button.kopier") : null;
+    if (k) {
+      ev.preventDefault();
+      kopieren(k.getAttribute("data-kopie") || "").then(
+        function () { k.setAttribute("data-zustand", "ok"); },
+        function () { k.setAttribute("data-zustand", "fehler"); });
+      clearTimeout(k.kopierTimer);
+      k.kopierTimer = setTimeout(function () { k.removeAttribute("data-zustand"); }, 1800);
+      return;
+    }
+    if (b && b.id === "frAlle") { zustand.fr.alle = true; frZeigen(); return; }
+    if (!b || b.id !== "preisKopieren" || !zustand.preis.ergebnis) return;
+    kopieren(preisText(zustand.preis.ergebnis)).then(function () { b.textContent = "Kopiert"; }, function () { b.textContent = "Kopieren nicht möglich"; });
+    setTimeout(function () { b.textContent = "Preis kopieren"; }, 2000);
+  });
+  // Buchhaltung: Klick auf eine LA-/LF-Nummer kopiert sie in die Zwischenablage
+  $("buchInhalt").addEventListener("click", function (ev) {
+    var b = ev.target;
+    while (b && b !== this && !(b.classList && b.classList.contains("kopier"))) b = b.parentNode;
+    if (!b || b === this) return;
+    ev.preventDefault();
+    kopieren(b.getAttribute("data-kopie") || "").then(
+      function () { b.setAttribute("data-zustand", "ok"); },
+      function () { b.setAttribute("data-zustand", "fehler"); });
+    clearTimeout(b.kopierTimer);
+    b.kopierTimer = setTimeout(function () { b.removeAttribute("data-zustand"); }, 1800);
+  });
+  // „Preis D → I“ auf der Kundenkarte: Top-Relation in den Rechner übernehmen
+  $("ergebnis").addEventListener("click", function (ev) {
+    var p = ev.target && ev.target.closest ? ev.target.closest("button[data-pruefen]") : null;
+    if (p) {
+      pruefen({ email: p.getAttribute("data-pruefen"), displayName: p.getAttribute("data-name") || null }, []);
+      return;
+    }
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[data-von]") : null;
+    if (!b) return;
+    zustand.preis.manuell = true;
+    formularSetzen(b.getAttribute("data-von"), "", b.getAttribute("data-nach"), "");
+    anfrageZeigen();
+    preisAufklappen();
+    preisRechnen();
+    $("preisBlock").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ---------- Frächtervorschlag (digitaler Disponent, Baustein 1, Edin 18.11.2026) ----------
+  // Rundkurs-Partner zuerst (Edin 08.11.2026), dann eigene Historie: gleiche Lade- und Entladeregion → gleiche Laderegion
+  // und Zielland → gleiches Länderpaar. Nur gesperrte Frächter fallen raus. Preise liefert die DB nur an Finanzrollen.
+  var FR_ANZAHL = 4;
+  function frSchluessel() {
+    return [$("pVonLand").value, $("pVonPlz").value.trim(), $("pNachLand").value, $("pNachPlz").value.trim()].join("|");
+  }
+  function frZeigen() {
+    var z = $("frVorschlag"), d = zustand.fr.cache[zustand.fr.aktuell];
+    if (z && d) z.innerHTML = frVorschlagHtml(d);
+  }
+  function fraechterLaden(r) {
+    if (!$("frVorschlag") || !r || r.status !== "ok" || !preisDarf()) return;
+    var s = frSchluessel(), t = s.split("|");
+    if (!t[0] || !t[2]) return;
+    if (s !== zustand.fr.aktuell) zustand.fr.alle = false;
+    zustand.fr.aktuell = s;
+    if (zustand.fr.cache[s]) { frZeigen(); return; }
+    var lauf = ++zustand.fr.lauf;
+    $("frVorschlag").innerHTML = '<div class="laden">Suche passende Frächter …</div>';
+    rpc("logix", "f_fraechter_vorschlag", { p_lade_land: t[0], p_lade_plz: t[1] || null, p_entlade_land: t[2],
+      p_entlade_plz: t[3] || null, p_anzahl: 6 }).then(function (d) {
+      zustand.fr.cache[s] = d;
+      if (lauf === zustand.fr.lauf) frZeigen();
+    }).catch(function (e) {
+      if (lauf !== zustand.fr.lauf || e instanceof AuthFehler) return;
+      var z = $("frVorschlag");
+      if (z) z.innerHTML = '<div class="fr klein warn">Frächtervorschlag nicht verfügbar: ' + esc(e.message) + "</div>";
+    });
+  }
+  function frVorschlagHtml(d) {
+    var v = (d && d.vorschlaege) || [], rel = d && d.relation ? d.relation.lade + " → " + d.relation.entlade : "";
+    var h = '<div class="fr"><div class="fr-kopf"><b>Frächter</b> <span class="klein">' + esc(rel) + " · " +
+      zahl(d.touren_laenderpaar) + " eigene Touren auf dem Länderpaar · Daten bis " + datum(d.datenstand) + "</span></div>";
+    if (!v.length) return h + '<p class="klein">Keine eigenen Touren und kein Rundkurs-LKW im Ladeland – Frächter über TIMOCOM suchen.</p></div>';
+    v.forEach(function (f, i) {
+      h += '<div class="fr-zeile' + (!zustand.fr.alle && i >= FR_ANZAHL ? " versteckt" : "") + '">' +
+        '<div class="fr-name"><b>' + esc(f.name || "Nr. " + f.unternehmer_nr) + "</b>" + (f.rundkurs_partner ? " " + pill("Rundkurs", "gruen") : "") + "</div>" +
+        '<div class="klein">' + esc(f.stufe_text || "") +
+        (f.touren_stufe ? " · " + zahl(f.touren_stufe) + (Number(f.touren_stufe) === 1 ? " Tour" : " Touren") : "") +
+        (f.letzte_tour ? " · zuletzt " + datum(f.letzte_tour) : "") + "</div>";
+      if (f.lkw && f.lkw.length) {
+        var l = f.lkw[0];
+        h += '<div class="klein">LKW ' + esc(l.lkw) + " zuletzt entladen in " + esc(l.letzte_entladung || "?") +
+          " (geladen " + datum(l.geladen_am) + ")" + (f.lkw.length > 1 ? " · " + (f.lkw.length - 1) + " weitere" : "") + "</div>";
+      }
+      if (d.mit_preisen && f.einkauf_je_tour != null) {
+        h += '<div class="klein">Ø Einkauf ' + euro(f.einkauf_je_tour) + (f.db_pct != null ? " · DB " + dez(f.db_pct, 1, 0) + " %" : "") + "</div>";
+      }
+      var k = [];
+      if (f.telefon) k.push(kopierNr(f.telefon, true));
+      if (f.email) k.push(kopierNr(f.email, true));
+      if (k.length) h += '<div class="klein">' + k.join(" · ") + "</div>";
+      h += "</div>";
+    });
+    if (v.length > FR_ANZAHL && !zustand.fr.alle) h += '<button type="button" class="chip" id="frAlle">Alle ' + v.length + " zeigen</button>";
+    return h + "</div>";
+  }
+
+  // ---------- Buchhaltung: offene Posten, Aufträge und Rechnungen zur Mail (admin, buchhaltung, Finanzleitung) ----------
+  function buchDarf() {
+    if (!zustand.auth) return false;
+    if (zustand.rolle === "admin" || zustand.rolle === "buchhaltung") return true;
+    return /^j\.bitic@/i.test(zustand.auth.email || "");
+  }
+  // Rolle buchhaltung sieht keinen Preisrechner: dann auch keine Relationen-Suche, keine KI-Lesung und keine PTV-Abfrage (Kosten)
+  function preisDarf() { return zustand.rolle !== "buchhaltung"; }
+  function rolleAnwenden() {
+    zeigen("preisBlock", preisDarf());
+    if (buchDarf()) { zustand.buch.schluessel = null; buchhaltungPruefen(); }
+    else zeigen("buchBlock", false);
+  }
+
+  // Nummern in Betreff, Text und Anhangnamen: Aufträge (LA202603214, LF202603486, A202600006),
+  // unsere Belegnummern (2605411, 02605411) und Nummern hinter „Rechnung Nr.“, „Invoice no“, „Fattura n.“ …
+  var NR_AUFTRAG = /\b(LA|LF|A)[ \-]?(20\d{7})\b/gi;
+  var NR_LOGIX = /(?:^|[^\d.,])(0?26\d{5})(?![\d.,])/g;
+  var NR_RECHNUNG = /\b(?:re(?:chnung)?(?:s)?[ \-]?(?:nr|nummer|no)\.?|invoice(?:[ \-]?(?:no|number|nr))?|fattura(?: n\.?| nr\.?)?|facture(?: n°| no)?|faktura(?: nr\.?| vat)?|factura(?: n[º°]| no)?)[ :#.]*([A-Z]{0,4}[ \-\/]?\d[\d\-\/.]{3,14}\d)/gi;
+  var BANK_WORT = /\b(iban|bic|swift|bankverbindung|bankdaten|kontonummer|konto-?nr|bank ?account|account (?:number|no|details)|neue bank|bank ?details|geänderte bank|changed bank|nouveau rib|nuovo iban|nowe konto)\b/i;
+  var IBAN_MUSTER = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,3})?\b/;
+
+  function nummernFinden(text) {
+    var auf = {}, re = {}, m;
+    NR_AUFTRAG.lastIndex = 0;
+    while ((m = NR_AUFTRAG.exec(text))) auf[m[1].toUpperCase() + m[2]] = true;
+    NR_LOGIX.lastIndex = 0;
+    while ((m = NR_LOGIX.exec(text))) re[m[1].replace(/^0+/, "")] = true;
+    NR_RECHNUNG.lastIndex = 0;
+    while ((m = NR_RECHNUNG.exec(text))) {
+      var r = m[1].replace(/\s+/g, "");
+      if (/^\d+$/.test(r)) r = r.replace(/^0+/, "");
+      if (r && !/^(LA|LF|A)?20\d{7}$/i.test(r)) re[r] = true;
+    }
+    return { auftraege: Object.keys(auf).slice(0, 20), rechnungen: Object.keys(re).slice(0, 12) };
+  }
+
+  function buchhaltungPruefen() {
+    if (!buchDarf()) return;
+    var mail = zustand.anfrage ? zustand.anfrage.mail : { id: "", betreff: "", text: "", anhaenge: [] };
+    var abs = zustand.absender || {};
+    if (!abs.email && !zustand.anfrage) { zeigen("buchBlock", false); return; }
+    var text = (mail.betreff || "") + "\n" + (mail.text || "") + "\n" + (mail.anhaenge || []).join("\n");
+    var schluessel = [mail.id, abs.email || "", text.length].join("|");
+    if (schluessel === zustand.buch.schluessel) return;
+    zustand.buch.schluessel = schluessel;
+    var nummern = nummernFinden(text);
+    var bank = BANK_WORT.test(text) || IBAN_MUSTER.test(text);
+    var lauf = ++zustand.buch.lauf;
+    zeigen("buchBlock", true);
+    $("buchInhalt").innerHTML = '<div class="laden">Lese offene Posten …</div>';
+    $("buchKurz").textContent = "";
+    rpc("logix", "f_outlook_buchhaltung", { p_email: abs.email || "", p_nummern: nummern }).then(function (r) {
+      if (lauf !== zustand.buch.lauf) return;
+      $("buchInhalt").innerHTML = buchHtml(r, bank, nummern);
+      buchKurzSetzen(r, bank);
+      if (bank || (r.konten && r.konten.length) || (r.auftraege && r.auftraege.length)) $("buchBlock").open = true;
+    }).catch(function (e) {
+      if (lauf !== zustand.buch.lauf || e instanceof AuthFehler) return;
+      if (/kein Zugriff|42501/i.test(e.message || "")) { zeigen("buchBlock", false); return; }
+      $("buchInhalt").innerHTML = '<div class="box rot"><b>Abfrage fehlgeschlagen</b>' + esc(e.message) + "</div>";
+    });
+  }
+
+  function buchKurzSetzen(r, bank) {
+    var k = $("buchKurz"), teile = [];
+    if (bank) teile.push("Bankdaten in der Mail");
+    (r.konten || []).forEach(function (x) {
+      if (x.art === "debitor") teile.push("offen " + euro(x.offen) + (x.ueberfaellig > 0 ? " (überfällig " + euro(x.ueberfaellig) + ")" : ""));
+      else teile.push("Kreditor offen " + euro(x.offen));
+    });
+    if (r.auftraege && r.auftraege.length) teile.push(r.auftraege.length + (r.auftraege.length === 1 ? " Auftrag" : " Aufträge"));
+    k.className = "kurz" + (bank || (r.konten || []).some(function (x) { return x.ueberfaellig > 0 || x.dubletten > 0; }) ? "" : " hinweis");
+    k.textContent = teile.slice(0, 2).join(" · ");
+  }
+
+  function opZeile(z, kreditor) {
+    var ueber = !kreditor && z.tage_ueber > 0;
+    return '<div class="op' + (ueber ? " ueber" : "") + '"><span class="d">' + datum(z.datum) + '</span><span class="t">' +
+      (z.nr ? kopierNr(z.nr, true) : "") + (z.text ? " · " + esc(z.text) : "") +
+      (z.bk && z.bk !== "AR" && z.bk !== "ER" ? ' <span class="pill">' + esc(z.bk) + "</span>" : "") +
+      (z.doppelt ? ' <span class="pill gelb">doppelt?</span>' : "") + "</span>" +
+      '<span class="b">' + euro(z.betrag) + (ueber ? '<br><span class="klein">' + esc(z.tage_ueber) + " T. über</span>" : "") + "</span></div>";
+  }
+
+  function kontoHtml(k) {
+    var deb = k.art === "debitor";
+    var h = '<div class="karte"><h2>' + esc(k.name || (deb ? "Debitor" : "Kreditor")) + '</h2><div class="unter">' +
+      (deb ? "Debitor " : "Kreditor ") + (k.nr != null ? kopierNr(k.nr) : "–") + (k.zahlungsziel ? " · " + esc(k.zahlungsziel) : "") + "</div>";
+    h += '<div class="pills">' + pill((deb ? "Offen " : "Wir schulden ") + euro(k.offen), k.offen > 0 ? "dunkel" : "gruen") +
+      (k.ueberfaellig > 0 ? pill("Überfällig " + euro(k.ueberfaellig) + " (" + k.ueberfaellig_posten + ")", "rot") : "") +
+      (k.unzugeordnet > 0 ? pill("Unzugeordnete Zahlung " + euro(k.unzugeordnet), "gelb") : "") +
+      (k.dubletten > 0 ? pill(k.dubletten + " Posten doppelt?", "gelb") : "") +
+      pill(zahl(k.posten) + (k.posten === 1 ? " Posten" : " Posten")) + "</div>";
+    if (k.dubletten > 0) h += '<div class="box gelb"><b>Gleiche Belegnummer und Betrag mehrfach</b>In RZL prüfen, bevor bezahlt wird (Doppelerfassung oder Doppelzahlung).</div>';
+    if (k.zeilen && k.zeilen.length) {
+      h += "<div>" + k.zeilen.map(function (z) { return opZeile(z, !deb); }).join("") + "</div>";
+      if (k.mehr > 0) h += '<div class="klein">… und ' + esc(k.mehr) + " weitere Posten</div>";
+    } else {
+      h += '<div class="box gruen"><b>Keine offenen Posten</b></div>';
+    }
+    h += '<div class="aktionen"><a class="knopf hell" target="_blank" rel="noopener" href="' + COCKPIT +
+      (deb ? "/forderungen" : "/verbindlichkeiten") + '">' + (deb ? "Forderungen" : "Verbindlichkeiten") + " im Cockpit</a></div></div>";
+    return h;
+  }
+
+  // Nummer als Schaltfläche: ein Klick kopiert sie in die Zwischenablage (Handler auf #buchInhalt)
+  function kopierNr(text, still) {
+    text = String(text);
+    return '<button type="button" class="kopier' + (still ? " still" : "") + '" data-kopie="' + esc(text) + '" title="Klicken zum Kopieren">' + esc(text) + "</button>";
+  }
+
+  function auftragHtml(a) {
+    var h = '<div class="karte"><h2>' + (a.auftrag ? kopierNr(a.auftrag) : "") + (a.lf ? ' <span class="klein">/ ' + kopierNr(a.lf) + "</span>" : "") + "</h2>" +
+      '<div class="unter">' + esc(a.kunde || "–") + " → Frächter " + esc(a.fraechter || "–") + "</div>";
+    h += '<div class="pills">' +
+      (a.storniert ? pill("storniert", "rot") : "") +
+      (a.abgerechnet ? pill("Kunde abgerechnet" + (a.re_datum ? " " + datum(a.re_datum) : ""), "gruen") : pill("Kunde nicht abgerechnet", "gelb")) +
+      (a.abgerechnet_2 ? pill("Frächter abgerechnet" + (a.re_datum_2 ? " " + datum(a.re_datum_2) : ""), "gruen") : pill("Frächter offen", "gelb")) +
+      (a.gefunden_als ? pill("gefunden als " + a.gefunden_als) : "") + "</div>";
+    if (a.passt_zum_absender === false) h += '<div class="box gelb"><b>Absender gehört nicht zu diesem Auftrag</b>Kunde und Frächter des Auftrags sind andere Firmen. Vor einer Zahlung oder Auskunft prüfen.</div>';
+    h += "<dl>" + zeile("Ladung", datum(a.ladedatum) + " · " + esc(a.von || "–")) +
+      zeile("Entladung", datum(a.entladedatum) + " · " + esc(a.nach || "–")) +
+      zeile("Kundenpreis", euro(a.umsatz)) + zeile("Frächterpreis", euro(a.aufwand)) +
+      (a.disponent ? zeile("Disponent", esc(betreuer(a.disponent))) : "") + "</dl></div>";
+    return h;
+  }
+
+  function rechnungenHtml(liste) {
+    var mit = liste.filter(function (x) { return x.treffer && x.treffer.length; });
+    var ohne = liste.filter(function (x) { return !x.treffer || !x.treffer.length; }).map(function (x) { return x.nummer; });
+    var h = "";
+    mit.forEach(function (x) {
+      h += '<div class="karte"><h2>Rechnung ' + kopierNr(x.nummer) + '</h2><div class="unter">in der OP-Liste gefunden (noch offen)</div><div>' +
+        x.treffer.map(function (t) {
+          return '<div class="op"><span class="d">' + datum(t.datum) + '</span><span class="t">' + (t.typ === "debitor" ? "AR an " : "ER von ") + esc(t.name || t.konto) +
+            (t.absender ? "" : ' <span class="pill gelb">anderes Konto als der Absender</span>') + "</span><span class=\"b\">" + euro(t.betrag) + "</span></div>";
+        }).join("") + "</div></div>";
+    });
+    if (ohne.length) h += '<div class="box grau"><b>Nicht in der OP-Liste: ' + esc(ohne.join(", ")) + "</b>Entweder schon bezahlt, noch nicht erfasst, oder eine fremde Nummer (RZL führt für Eingangsrechnungen eigene Belegnummern).</div>";
+    return h;
+  }
+
+  function buchHtml(r, bank, nummern) {
+    var h = "";
+    if (bank) h += '<div class="box rot"><b>Bankverbindung in der Mail</b>Neue oder geänderte Bankdaten nie aus der Mail übernehmen. Rückruf über die bekannte Nummer aus Translogica oder dem Cockpit, nie über eine Nummer aus der Mail.</div>';
+    if (r.typ === "unbekannt" && (r.email || "").indexOf("@") > 0) h += '<div class="box gelb"><b>Absender nicht im Stamm</b>Kein Debitor oder Kreditor zu dieser Adresse' + (r.freemail ? " (Freemail)" : "") + ".</div>";
+    else if (r.match === "domain") h += '<div class="box grau"><b>Konto über die Firmendomain gefunden</b>Die Person selbst ist nicht im Stamm hinterlegt.</div>';
+    (r.konten || []).forEach(function (k) { h += kontoHtml(k); });
+    if (r.typ !== "unbekannt" && r.typ !== "intern" && !(r.konten || []).length) h += '<div class="box gruen"><b>Keine offenen Posten</b>Zu diesem Absender steht nichts in der OP-Liste.</div>';
+    (r.auftraege || []).forEach(function (a) { h += auftragHtml(a); });
+    if (nummern.auftraege.length && !(r.auftraege || []).length) h += '<div class="box gelb"><b>Auftrag nicht gefunden: ' + esc(nummern.auftraege.join(", ")) + "</b>Nicht im Datenzwilling (Aufträge bis " + datum(r.auftraege_stand) + ").</div>";
+    if (r.rechnungen && r.rechnungen.length) h += rechnungenHtml(r.rechnungen);
+    h += '<div class="klein">OP-Liste: ' + esc(r.op_stand || "–") + " · Aufträge bis " + datum(r.auftraege_stand) + " · Beträge netto wie in RZL</div>";
+    return h;
+  }
+
+  // ---------- Start ----------
+  function start(info) {
+    laenderFuellen();
+    if (preisVorliebeOffen()) preisAufklappen();
+    zustand.office = !!(info && info.host === Office.HostType.Outlook);
+    if (zustand.office && Office.context.mailbox.addHandlerAsync && Office.EventType.ItemChanged) {
+      Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, function () { zustand.letzteAdresse = null; aktuelleMailPruefen(); });
+    }
+    zustand.auth = ladeAuth();
+    if (zustand.auth && zustand.auth.refresh_token) angemeldet(); else abmelden();
+  }
+
+  if (typeof Office !== "undefined" && Office.onReady) Office.onReady(start);
+  else start(null);
+})();
+</script>
+</body>
+</html>

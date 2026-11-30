@@ -1,0 +1,3 @@
+select a.unternehmer_nr, string_agg(a.id||':'||coalesce(a.kunden_nr::text,'-')||':'||coalesce(a.tl_status_kunde,'-')||'/'||coalesce(a.tl_status_untern,'-')||':'||a.imported_at::date, ' | ' order by a.id) zeilen
+from logix.adressstamm a where a.unternehmer_nr in (select unternehmer_nr from logix.adressstamm where unternehmer_nr is not null group by 1 having count(*)>1)
+group by 1 order by 1 limit 8;

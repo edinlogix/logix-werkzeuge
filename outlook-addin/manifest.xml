@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LogiX Cockpit: Outlook-Add-in (nur Lesemodus) mit Absender-Prüfung und Preisrechner. Name bis 30.10.2026: LogiX Absender-Check. Seite liegt im Cockpit unter /outlook/. Stand 30.10.2026 -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+           xsi:type="MailApp">
+  <Id>3fd21a8f-2a86-4f08-aad0-d3b4c9f592bc</Id>
+  <Version>1.2.0.0</Version>
+  <ProviderName>LogiX GmbH</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="LogiX Cockpit"/>
+  <Description DefaultValue="Das LogiX-Cockpit in Outlook: Kunde oder Frächter zum Absender, Limit-Ampel, Warnungen vor Phantomfrachtführern und Preisrechner für Anfragen."/>
+  <IconUrl DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/icon-128.png"/>
+  <SupportUrl DefaultValue="https://logix-cockpit-dash.lovable.app"/>
+  <AppDomains>
+    <AppDomain>https://logix-cockpit-dash.lovable.app</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/taskpane.html"/>
+        <RequestedHeight>300</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.5">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <DesktopFormFactor>
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="logixGruppe">
+                  <Label resid="Gruppe.Label"/>
+                  <Control xsi:type="Button" id="logixAbsenderKnopf">
+                    <Label resid="Knopf.Label"/>
+                    <Supertip>
+                      <Title resid="Knopf.Label"/>
+                      <Description resid="Knopf.Tooltip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16"/>
+                      <bt:Image size="32" resid="Icon.32"/>
+                      <bt:Image size="80" resid="Icon.80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="Seite.Url"/>
+                      <SupportsPinning>true</SupportsPinning>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/icon-16.png"/>
+          <bt:Image id="Icon.32" DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/icon-32.png"/>
+          <bt:Image id="Icon.80" DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/icon-80.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="Seite.Url" DefaultValue="https://logix-cockpit-dash.lovable.app/outlook/taskpane.html"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Gruppe.Label" DefaultValue="LogiX"/>
+          <bt:String id="Knopf.Label" DefaultValue="LogiX Cockpit"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Knopf.Tooltip" DefaultValue="Absender prüfen (Kunde, Frächter, Limit-Ampel, Phantom-Warnungen) und Preis rechnen."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

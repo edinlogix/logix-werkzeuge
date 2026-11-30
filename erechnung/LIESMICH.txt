@@ -1,0 +1,12 @@
+E-Rechnung LogiX: Pruefen und Reparieren der ZUGFeRD-XML aus translogica (Stand 12.11.2026)
+
+reparieren.py <eingang.pdf> <ausgang.pdf> <EN16931-CII-validation.xslt> <Factur-X_EN16931.xsd>
+- liest factur-x.xml aus dem translogica-PDF, ergaenzt UID Verkaeufer/Kaeufer aus dem PDF-Text,
+  setzt bei Reverse Charge die Steuerkategorie Z -> AE, entfernt Leerzeichen aus der IBAN,
+  prueft vorher/nachher (Schematron EN 16931 + XSD) und bettet die XML wieder ein. Betraege bleiben unveraendert (assert).
+
+Pruefumgebung (nicht dauerhaft, bei Bedarf neu aufbauen; kurzer Pfad noetig wegen Windows-Pfadlaenge):
+- python -m venv, pip install saxonche pypdf lxml
+- XSLT: https://raw.githubusercontent.com/ConnectingEurope/eInvoicing-EN16931/master/cii/xslt/EN16931-CII-validation.xslt
+- XSD: aus dem Wheel factur-x (pip download --no-deps factur-x), Ordner facturx/xsd_and_schematron/facturx-en16931
+- Nicht geprueft: PDF/A-3-Konformitaet der Ausgabe (veraPDF braucht Java, auf diesem Rechner nicht installiert).

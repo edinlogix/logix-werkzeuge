@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logix GmbH - Neukunden-Pruefung</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">&#9654;</span>
+                <div>
+                    <h1>LOGIX GmbH</h1>
+                    <p class="subtitle">Neukunden-Pruefung &amp; Onboarding</p>
+                </div>
+            </div>
+            <button id="newSessionBtn" class="btn-secondary" title="Neuen Prozess starten">
+                + Neuer Kunde
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="chat-container">
+            <div id="chatMessages" class="chat-messages">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">&#128196;</div>
+                    <h2>Neukunden-Pruefung starten</h2>
+                    <p>Der Assistent fuehrt Sie Schritt fuer Schritt durch den Pruef- und Onboarding-Prozess fuer neue Kunden.</p>
+                    <ul class="feature-list">
+                        <li>&#10003; Kundendaten erfassen</li>
+                        <li>&#10003; Risikobewertung (Sitzland, Sanktionen, Volumen)</li>
+                        <li>&#10003; R+V Versicherungsempfehlungen</li>
+                        <li>&#10003; Word-Checkliste automatisch erstellen</li>
+                    </ul>
+                    <button id="startBtn" class="btn-primary btn-large">
+                        Prozess starten
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                <div class="input-wrapper">
+                    <textarea id="userInput" placeholder="Ihre Antwort eingeben..." rows="1"></textarea>
+                    <button id="sendBtn" class="btn-send" title="Senden">
+                        &#10148;
+                    </button>
+                </div>
+                <p class="input-hint">Enter zum Senden, Shift+Enter fuer neue Zeile</p>
+            </div>
+        </div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <h3>Pruefschritte</h3>
+                <div class="step-list">
+                    <div class="step" id="step1">
+                        <span class="step-number">1</span>
+                        <span class="step-label">Kundendaten erfassen</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <span class="step-number">2</span>
+                        <span class="step-label">Risikobewertung</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <span class="step-number">3</span>
+                        <span class="step-label">R+V Empfehlungen</span>
+                    </div>
+                    <div class="step" id="step4">
+                        <span class="step-number">4</span>
+                        <span class="step-label">Checkliste erstellen</span>
+                    </div>
+                    <div class="step" id="step5">
+                        <span class="step-number">5</span>
+                        <span class="step-label">Ueberwachung</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Kontakte</h3>
+                <div class="contact-card">
+                    <strong>R+V Kredit</strong>
+                    <p>+43 1 810 5333 258</p>
+                    <p>Kredit@ruv.at</p>
+                </div>
+                <div class="contact-card">
+                    <strong>EFM Makler</strong>
+                    <p>+43 316 720003</p>
+                </div>
+                <div class="contact-card">
+                    <strong>R+V Kreditportal</strong>
+                    <p>www.kredit.ruv.at</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section" id="downloadSection" style="display: none;">
+                <h3>Download</h3>
+                <a id="downloadLink" href="#" class="btn-download">
+                    &#128196; Checkliste herunterladen
+                </a>
+            </div>
+        </aside>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

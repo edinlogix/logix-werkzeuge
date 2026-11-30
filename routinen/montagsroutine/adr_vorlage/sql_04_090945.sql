@@ -1,0 +1,2 @@
+select 'dup_kunden_nr' t, kunden_nr||': '||count(*)||' Zeilen, ids '||string_agg(id::text||'/'||coalesce(unternehmer_nr::text,'-')||'/'||coalesce(tl_status_kunde,'-')||'/'||coalesce(tl_status_untern,'-'), ',') s from logix.adressstamm where kunden_nr is not null group by kunden_nr having count(*)>1
+union all select 'dup_untern_nr', unternehmer_nr||': '||count(*)||' Zeilen' from logix.adressstamm where unternehmer_nr is not null group by unternehmer_nr having count(*)>1;

@@ -1,0 +1,30 @@
+# Sicherheitsnetz: sichern.py kopiert ohnehin nur freigegebenen Code.
+# Zugangsdaten
+.env
+*.env
+!.env.example
+*token*
+*secret*
+*passw*
+*credential*
+*.pem
+*.key
+# Daten
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.pdf
+*.docx
+*.zip
+*.log
+*.json
+!package.json
+!package-lock.json
+!deno.json
+!tsconfig.json
+# Technik
+node_modules/
+__pycache__/
+venv/
+.venv/

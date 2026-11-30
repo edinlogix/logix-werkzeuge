@@ -1,0 +1,3 @@
+select 'fk' t, conrelid::regclass::text||' '||pg_get_constraintdef(oid) s from pg_constraint where confrelid='logix.adressstamm'::regclass
+union all select 'cols', string_agg(column_name||':'||data_type, ', ' order by ordinal_position) from information_schema.columns where table_schema='logix' and table_name='adressstamm'
+union all select 'trigger', string_agg(tgname, ', ') from pg_trigger where tgrelid='logix.adressstamm'::regclass and not tgisinternal;
