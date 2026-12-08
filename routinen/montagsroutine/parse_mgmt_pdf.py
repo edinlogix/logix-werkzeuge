@@ -50,6 +50,16 @@ def spalten(z):
             out["betrag"].append(t)
         else:
             raise ValueError(f"Wort ausserhalb der Spalten: {t}@{x0:.0f}-{x1:.0f}")
+    # Tausendergruppen: nur die linke Gruppe darf 1-3 Stellen haben, alle weiteren genau 3.
+    # Zahlen davor gehoeren zum Ort (Falle 07.12.2026: "PRAHA 4" + "2 000" wurde 42.000).
+    lim = out["limit"]
+    if len(lim) > 1:
+        i = len(lim) - 1
+        while i > 0 and re.fullmatch(r"\d{3}", lim[i]):
+            i -= 1
+        if i > 0:
+            out["ort"].extend(lim[:i])
+            out["limit"] = lim[i:]
     return out
 
 
@@ -123,6 +133,9 @@ def main(pdf_pfad, aus, stand):
     dup = sorted({n for n in nrs if nrs.count(n) > 1})
     ohne_ort = [r["kundennr"] for r in rows if not r["ort"]]
     print("Kunden gesamt", len(rows), "| doppelt", dup, "| ohne Ort", ohne_ort)
+    gross = [(r["kundennr"], r["kreditlimit"]) for r in rows if (r["kreditlimit"] or 0) > 300000 or (r["kreditlimit"] or 0) % 500]
+    if gross:
+        print("PRUEFEN Kreditlimit ungewoehnlich:", gross)
     if fehler or dup:
         raise SystemExit("Kontrolle fehlgeschlagen - nichts geschrieben")
     with open(aus, "w", encoding="utf-8") as f:
